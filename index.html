@@ -554,38 +554,91 @@
     }
     #sessionRibbon.visible { display: flex; }
 
-    /* BARRA DE COLOR Y GROSOR PARA LÁPIZ Y RESALTADOR */
-    #drawOptionsBar {
+    /* PANEL FLOTANTE MOVIBLE DE DIBUJO (AHORRA ESPACIO ARRIBA) */
+    #drawFloatingPanel {
+      position: fixed;
+      top: 74px;
+      right: 76px;
+      width: 146px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 16px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(10px);
       display: none;
-      background: #131e33;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.28);
-      padding: 7px 16px;
-      align-items: center;
-      justify-content: center;
-      gap: 18px;
-      flex-wrap: wrap;
-      z-index: 19;
+      flex-direction: column;
+      z-index: 45;
+      overflow: hidden;
     }
-    #drawOptionsBar.visible { display: flex; }
+    #drawFloatingPanel.visible { display: flex; }
 
-    .draw-opt-group {
+    .dfp-handle {
+      background: #1e293b;
+      padding: 8px 10px;
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px;
+      cursor: grab;
+      touch-action: none;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .dfp-handle:active { cursor: grabbing; }
+    .dfp-handle-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .dfp-close {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #cbd5e1;
+      border-radius: 6px;
+      width: 24px;
+      height: 24px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dfp-close:hover { background: #334155; color: #ffffff; }
+
+    .dfp-section {
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .dfp-section:last-child { border-bottom: none; }
+
+    .dfp-lbl {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    .draw-opt-label {
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: #cbd5e1;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+    .dfp-colors-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      justify-items: center;
     }
 
     .color-swatch {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       border: 3px solid rgba(255, 255, 255, 0.22);
       cursor: pointer;
@@ -594,36 +647,101 @@
     .color-swatch:hover { transform: scale(1.1); }
     .color-swatch.active {
       border-color: #ffffff;
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.75);
-      transform: scale(1.14);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.8);
+      transform: scale(1.12);
     }
 
-    .size-pill {
-      min-width: 44px;
-      height: 36px;
-      padding: 0 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #0f172a;
-      color: #f8fafc;
-      cursor: pointer;
-      display: inline-flex;
+    /* BARRA VERTICAL DE GROSOR (A MAYOR ALTURA = MAYOR GROSOR) */
+    .thickness-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 8px;
+      padding: 2px 0;
+    }
+
+    .thickness-track {
+      position: relative;
+      width: 34px;
+      height: 118px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      cursor: ns-resize;
+      touch-action: none;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .thickness-fill {
+      width: 100%;
+      height: 40%;
+      background: linear-gradient(180deg, #38bdf8, #2563eb);
+      border-radius: 0 0 999px 999px;
+      pointer-events: none;
+      transition: height 0.04s linear;
+    }
+
+    .thickness-thumb {
+      position: absolute;
+      left: 3px;
+      right: 3px;
+      height: 8px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+      pointer-events: none;
+      transform: translateY(50%);
+    }
+
+    .thickness-preview-box {
+      width: 64px;
+      height: 118px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
+      overflow: hidden;
+      padding: 4px;
     }
-    .size-pill:hover { background: #1e293b; }
-    .size-pill.active {
-      background: #38bdf8;
-      color: #082f49;
-      border-color: #38bdf8;
-    }
-    .size-dot {
-      display: inline-block;
+
+    .thickness-preview-dot {
       border-radius: 50%;
-      background: currentColor;
+      transition: width 0.04s linear, height 0.04s linear, background 0.1s ease;
+    }
+
+    /* BOTONES DE CAPA EN EL PANEL FLOTANTE */
+    .dfp-layer-btn {
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #0f172a;
+      color: #e2e8f0;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      text-align: left;
+    }
+    .dfp-layer-btn:hover { background: #1e293b; }
+    .dfp-layer-btn.on {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+    .dfp-layer-btn.saved {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #7dd3fc;
     }
 
     /* STAGE */
@@ -973,15 +1091,39 @@
       </div>
     </div>
 
-    <!-- BARRA FLOTANTE DE COLORES Y GROSOR (LÁPIZ / RESALTADOR) -->
-    <div id="drawOptionsBar">
-      <div class="draw-opt-group">
-        <span class="draw-opt-label" id="drawOptTitle">Color:</span>
-        <div class="draw-opt-group" id="drawColorSwatches"></div>
+    <!-- PANEL FLOTANTE MOVIBLE (COLOR, BARRA VERTICAL DE GROSOR Y CAPA DE TRAZOS) -->
+    <div id="drawFloatingPanel">
+      <div class="dfp-handle" id="dfpHandle" title="Arrastra para mover este cuadro a cualquier lado">
+        <span class="dfp-handle-title" id="dfpTitle">⠿ 🖍️ Resaltar</span>
+        <button type="button" class="dfp-close" onclick="closeFloatingPanel()" title="Ocultar paleta">✕</button>
       </div>
-      <div class="draw-opt-group">
-        <span class="draw-opt-label">Grosor:</span>
-        <div class="draw-opt-group" id="drawSizePills"></div>
+      <div class="dfp-section">
+        <div class="dfp-lbl"><span>Color</span></div>
+        <div class="dfp-colors-grid" id="drawColorSwatches"></div>
+      </div>
+      <div class="dfp-section">
+        <div class="dfp-lbl"><span>Grosor</span><span id="thicknessValLabel" style="color:#fde68a;">28 px</span></div>
+        <div class="thickness-row">
+          <div class="thickness-track" id="thicknessTrack" title="Desliza hacia arriba para mayor grosor o abajo para menor grosor">
+            <div class="thickness-fill" id="thicknessFill"></div>
+            <div class="thickness-thumb" id="thicknessThumb"></div>
+          </div>
+          <div class="thickness-preview-box">
+            <div class="thickness-preview-dot" id="thicknessPreviewDot"></div>
+          </div>
+        </div>
+      </div>
+      <div class="dfp-section">
+        <div class="dfp-lbl"><span>Capa de trazos</span></div>
+        <button type="button" class="dfp-layer-btn on" id="btnKeepSession" onclick="toggleKeepSession()" title="Mantiene los trazos en una capa temporal al cambiar de página (sin usar disco)">
+          <span>📌 Al cambiar</span><span id="lblKeepSession">ON</span>
+        </button>
+        <button type="button" class="dfp-layer-btn on" id="btnToggleLayerVis" onclick="toggleLayerVisibility()" title="Oculta o muestra los trazos sin borrarlos">
+          <span>👁️ Capa</span><span id="lblLayerVis">Visible</span>
+        </button>
+        <button type="button" class="dfp-layer-btn" id="btnSavePageLayer" onclick="toggleSaveCurrentLayer()" title="Decide si guardar los trazos vectoriales de esta página en este equipo">
+          <span id="lblSaveLayer">💾 Guardar hoja</span>
+        </button>
       </div>
     </div>
 
@@ -1042,8 +1184,13 @@
       plannedContext: null,
       cancelDownload: false,
       cachedUrls: new Set(),
-      // Stroke history for non-stacking highlighter + undo
+      // Stroke history for non-stacking highlighter + undo + lightweight per-page vector layers
       strokes: [], // { type: 'highlight'|'pen', color, baseWidth, points: [{nx,ny}] }
+      currentLayerKey: null,
+      sessionLayers: {}, // Memoria RAM temporal por página (vectores ligeros, ~1-2 KB por hoja)
+      keepStrokesInSession: true,
+      layerVisible: true,
+      floatingPanelOpen: false,
       penColor: '#ef4444',
       penSize: 5,
       highlightColor: '#fde047',
@@ -1052,7 +1199,9 @@
 
     const DRAW_PRESETS = {
       pen: {
-        label: '✏️ Lápiz · Color:',
+        title: '⠿ ✏️ Lápiz',
+        minSize: 2,
+        maxSize: 26,
         colors: [
           { hex: '#ef4444', name: 'Rojo' },
           { hex: '#2563eb', name: 'Azul' },
@@ -1060,28 +1209,19 @@
           { hex: '#0f172a', name: 'Negro' },
           { hex: '#9333ea', name: 'Morado' },
           { hex: '#ea580c', name: 'Naranja' }
-        ],
-        sizes: [
-          { px: 3, label: 'Fino', dot: 5 },
-          { px: 5, label: 'Medio', dot: 8 },
-          { px: 9, label: 'Grueso', dot: 12 },
-          { px: 14, label: 'Extra', dot: 16 }
         ]
       },
       highlight: {
-        label: '🖍️ Resaltador · Color:',
+        title: '⠿ 🖍️ Resaltar',
+        minSize: 10,
+        maxSize: 72,
         colors: [
           { hex: '#fde047', name: 'Amarillo' },
           { hex: '#86efac', name: 'Verde' },
           { hex: '#f9a8d4', name: 'Rosa' },
           { hex: '#7dd3fc', name: 'Azul cielo' },
-          { hex: '#fdba74', name: 'Naranja' }
-        ],
-        sizes: [
-          { px: 16, label: 'Delgado', dot: 7 },
-          { px: 28, label: 'Medio', dot: 11 },
-          { px: 42, label: 'Ancho', dot: 15 },
-          { px: 58, label: 'Extra', dot: 19 }
+          { hex: '#fdba74', name: 'Naranja' },
+          { hex: '#d8b4fe', name: 'Lila' }
         ]
       }
     };
@@ -1113,6 +1253,7 @@
       renderProjectsDropdown();
       populateQuickDrawerProjects();
       setupDrawingCanvas();
+      setupFloatingPanelControls();
       setupKeyboardAndSwipe();
 
       // Desactivar menú contextual (clic derecho y toque prolongado en pantalla táctil)
@@ -1520,15 +1661,17 @@
       document.body.style.overflow = 'hidden';
       updateViewModeButtons();
       setDrawTool('none');
-      clearCanvas();
     }
 
     function closeReader() {
+      persistCurrentLayerToSession();
       const rv = document.getElementById('readerView');
       rv.classList.remove('open');
       rv.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
+      state.currentLayerKey = null;
       toggleQuickDrawer(false);
+      closeFloatingPanel();
       history.replaceState(null, '', window.location.pathname);
       refreshCachedUrls();
     }
@@ -1591,9 +1734,50 @@
       return `Pág. ${bp}`;
     }
 
+    function getLayerKeyForPages(pages) {
+      if (state.mode === 'book' && state.currentBook) {
+        return `book:${state.currentBook.id}:${state.viewMode}:${pages.join('-')}`;
+      }
+      if (state.mode === 'imprimible' && state.currentImpr) {
+        return `impr:${state.currentImpr.id}:${state.viewMode}:${pages.join('-')}`;
+      }
+      return null;
+    }
+
+    function persistCurrentLayerToSession() {
+      if (!state.currentLayerKey) return;
+      if (state.keepStrokesInSession && state.strokes.length > 0) {
+        state.sessionLayers[state.currentLayerKey] = state.strokes;
+      } else if (!state.keepStrokesInSession) {
+        delete state.sessionLayers[state.currentLayerKey];
+      }
+    }
+
+    function loadLayerForPages(pages) {
+      persistCurrentLayerToSession();
+      const nextKey = getLayerKeyForPages(pages);
+      state.currentLayerKey = nextKey;
+      activeStroke = null;
+      if (!nextKey) {
+        state.strokes = [];
+      } else if (state.sessionLayers[nextKey]) {
+        state.strokes = state.sessionLayers[nextKey];
+      } else {
+        // Revisar si el docente decidió guardar explícitamente esta hoja en localStorage
+        try {
+          const raw = localStorage.getItem('ltg-layer:' + nextKey);
+          state.strokes = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          state.strokes = [];
+        }
+      }
+      updateLayerControlsUI();
+      redrawAllStrokes();
+    }
+
     function renderCurrentPages() {
-      clearCanvas();
       const pages = getSpreadPages();
+      loadLayerForPages(pages);
       const container = document.getElementById('pagesContainer');
       const slotLeft = document.getElementById('slotLeft');
       const slotRight = document.getElementById('slotRight');
@@ -1815,10 +1999,80 @@
         redrawAllStrokes();
       });
 
-      const stop = () => { activeStroke = null; };
+      const stop = () => {
+        activeStroke = null;
+        if (state.currentLayerKey && state.keepStrokesInSession && state.strokes.length > 0) {
+          state.sessionLayers[state.currentLayerKey] = state.strokes;
+        }
+        updateLayerControlsUI();
+      };
       drawCanvas.addEventListener('pointerup', stop);
       drawCanvas.addEventListener('pointercancel', stop);
       window.addEventListener('resize', () => { applyZoom(); });
+    }
+
+    function setupFloatingPanelControls() {
+      // 1) Arrastrar el cuadro flotante a cualquier parte de la pantalla
+      const panel = document.getElementById('drawFloatingPanel');
+      const handle = document.getElementById('dfpHandle');
+      let dragPanel = null;
+
+      handle.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        const rect = panel.getBoundingClientRect();
+        dragPanel = {
+          id: e.pointerId,
+          ox: e.clientX - rect.left,
+          oy: e.clientY - rect.top
+        };
+        handle.setPointerCapture(e.pointerId);
+      });
+
+      handle.addEventListener('pointermove', (e) => {
+        if (!dragPanel || e.pointerId !== dragPanel.id) return;
+        const w = panel.offsetWidth;
+        const h = panel.offsetHeight;
+        const nx = clamp(e.clientX - dragPanel.ox, 6, window.innerWidth - w - 6);
+        const ny = clamp(e.clientY - dragPanel.oy, 56, window.innerHeight - h - 46);
+        panel.style.left = `${nx}px`;
+        panel.style.top = `${ny}px`;
+        panel.style.right = 'auto';
+      });
+
+      const endDrag = (e) => {
+        if (dragPanel && e.pointerId === dragPanel.id) dragPanel = null;
+      };
+      handle.addEventListener('pointerup', endDrag);
+      handle.addEventListener('pointercancel', endDrag);
+
+      // 2) Barra vertical de altura para ajustar el grosor (arriba = más grueso, abajo = más fino)
+      const track = document.getElementById('thicknessTrack');
+      let draggingSize = false;
+
+      const updateSizeFromY = (clientY) => {
+        if (state.drawTool === 'none') return;
+        const preset = DRAW_PRESETS[state.drawTool];
+        const rect = track.getBoundingClientRect();
+        // ratio = 1 en la parte superior (grosor máximo), 0 en la parte inferior (grosor mínimo)
+        const ratio = clamp(1 - (clientY - rect.top) / (rect.height || 1), 0, 1);
+        const px = Math.round(preset.minSize + ratio * (preset.maxSize - preset.minSize));
+        if (state.drawTool === 'highlight') state.highlightSize = px;
+        else state.penSize = px;
+        updateThicknessVisuals();
+      };
+
+      track.addEventListener('pointerdown', (e) => {
+        draggingSize = true;
+        track.setPointerCapture(e.pointerId);
+        updateSizeFromY(e.clientY);
+      });
+      track.addEventListener('pointermove', (e) => {
+        if (!draggingSize) return;
+        updateSizeFromY(e.clientY);
+      });
+      const stopSize = () => { draggingSize = false; };
+      track.addEventListener('pointerup', stopSize);
+      track.addEventListener('pointercancel', stopSize);
     }
 
     function redrawAllStrokes() {
@@ -1874,69 +2128,167 @@
     }
 
     function setDrawTool(tool) {
+      const sameTool = (tool !== 'none' && tool === state.drawTool);
       state.drawTool = tool;
       const canvas = document.getElementById('drawCanvas');
       canvas.classList.toggle('drawing-active', tool !== 'none');
       document.getElementById('btnToolPan').classList.toggle('active', tool === 'none');
       document.getElementById('btnToolHighlight').classList.toggle('active', tool === 'highlight');
       document.getElementById('btnToolPen').classList.toggle('active', tool === 'pen');
-      renderDrawOptionsBar();
+
+      if (tool === 'none') {
+        state.floatingPanelOpen = false;
+      } else if (sameTool) {
+        // Si tocas de nuevo el botón de la herramienta activa, alterna mostrar/ocultar el cuadro flotante
+        state.floatingPanelOpen = !state.floatingPanelOpen;
+      } else {
+        state.floatingPanelOpen = true;
+      }
+      renderFloatingPanel();
       updatePannableState();
     }
 
-    function renderDrawOptionsBar() {
-      const bar = document.getElementById('drawOptionsBar');
-      if (state.drawTool === 'none') {
-        bar.classList.remove('visible');
-        requestAnimationFrame(() => applyZoom());
+    function closeFloatingPanel() {
+      state.floatingPanelOpen = false;
+      const panel = document.getElementById('drawFloatingPanel');
+      if (panel) panel.classList.remove('visible');
+    }
+
+    function renderFloatingPanel() {
+      const panel = document.getElementById('drawFloatingPanel');
+      if (state.drawTool === 'none' || !state.floatingPanelOpen) {
+        panel.classList.remove('visible');
         return;
       }
       const preset = DRAW_PRESETS[state.drawTool];
       const activeColor = state.drawTool === 'highlight' ? state.highlightColor : state.penColor;
-      const activeSize = state.drawTool === 'highlight' ? state.highlightSize : state.penSize;
 
-      document.getElementById('drawOptTitle').textContent = preset.label;
+      document.getElementById('dfpTitle').textContent = preset.title;
       document.getElementById('drawColorSwatches').innerHTML = preset.colors.map(c => `
         <button type="button" class="color-swatch ${c.hex === activeColor ? 'active' : ''}"
           style="background:${c.hex};" title="${c.name}"
           onclick="selectDrawColor('${c.hex}')"></button>
       `).join('');
 
-      document.getElementById('drawSizePills').innerHTML = preset.sizes.map(s => `
-        <button type="button" class="size-pill ${s.px === activeSize ? 'active' : ''}"
-          onclick="selectDrawSize(${s.px})">
-          <span class="size-dot" style="width:${s.dot}px; height:${s.dot}px;"></span>
-          <span>${s.label}</span>
-        </button>
-      `).join('');
+      updateThicknessVisuals();
+      updateLayerControlsUI();
+      panel.classList.add('visible');
+    }
 
-      bar.classList.add('visible');
-      requestAnimationFrame(() => applyZoom());
+    function updateThicknessVisuals() {
+      if (state.drawTool === 'none') return;
+      const preset = DRAW_PRESETS[state.drawTool];
+      const val = state.drawTool === 'highlight' ? state.highlightSize : state.penSize;
+      const color = state.drawTool === 'highlight' ? state.highlightColor : state.penColor;
+      const ratio = clamp((val - preset.minSize) / (preset.maxSize - preset.minSize), 0, 1);
+      const pct = Math.round(ratio * 100);
+
+      document.getElementById('thicknessValLabel').textContent = `${val} px`;
+      document.getElementById('thicknessFill').style.height = `${pct}%`;
+      document.getElementById('thicknessThumb').style.bottom = `${pct}%`;
+
+      const dot = document.getElementById('thicknessPreviewDot');
+      const dotDiameter = Math.min(54, Math.max(4, val));
+      dot.style.width = `${dotDiameter}px`;
+      dot.style.height = `${dotDiameter}px`;
+      dot.style.background = color;
+      dot.style.opacity = state.drawTool === 'highlight' ? '0.45' : '1';
     }
 
     function selectDrawColor(hex) {
       if (state.drawTool === 'highlight') state.highlightColor = hex;
       else if (state.drawTool === 'pen') state.penColor = hex;
-      renderDrawOptionsBar();
+      renderFloatingPanel();
     }
 
-    function selectDrawSize(px) {
-      if (state.drawTool === 'highlight') state.highlightSize = px;
-      else if (state.drawTool === 'pen') state.penSize = px;
-      renderDrawOptionsBar();
+    function toggleKeepSession() {
+      state.keepStrokesInSession = !state.keepStrokesInSession;
+      if (!state.keepStrokesInSession) {
+        state.sessionLayers = {};
+      } else if (state.currentLayerKey && state.strokes.length > 0) {
+        state.sessionLayers[state.currentLayerKey] = state.strokes;
+      }
+      updateLayerControlsUI();
+    }
+
+    function toggleLayerVisibility() {
+      state.layerVisible = !state.layerVisible;
+      const drawCanvas = document.getElementById('drawCanvas');
+      const hiCanvas = document.getElementById('highlightCanvas');
+      drawCanvas.style.visibility = state.layerVisible ? 'visible' : 'hidden';
+      hiCanvas.style.visibility = state.layerVisible ? 'visible' : 'hidden';
+      updateLayerControlsUI();
+    }
+
+    function toggleSaveCurrentLayer() {
+      if (!state.currentLayerKey) return;
+      const storageKey = 'ltg-layer:' + state.currentLayerKey;
+      const alreadySaved = !!localStorage.getItem(storageKey);
+
+      if (state.strokes.length === 0) {
+        localStorage.removeItem(storageKey);
+        updateLayerControlsUI();
+        return;
+      }
+
+      if (alreadySaved) {
+        // Quitar guardado permanente de esta hoja (se queda solo en sesión temporal)
+        localStorage.removeItem(storageKey);
+      } else {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(state.strokes));
+        } catch (e) {
+          alert('No se pudo guardar en el navegador (espacio lleno).');
+        }
+      }
+      updateLayerControlsUI();
+    }
+
+    function updateLayerControlsUI() {
+      const btnKeep = document.getElementById('btnKeepSession');
+      const lblKeep = document.getElementById('lblKeepSession');
+      if (btnKeep && lblKeep) {
+        btnKeep.classList.toggle('on', state.keepStrokesInSession);
+        lblKeep.textContent = state.keepStrokesInSession ? 'ON' : 'OFF';
+      }
+
+      const btnVis = document.getElementById('btnToggleLayerVis');
+      const lblVis = document.getElementById('lblLayerVis');
+      if (btnVis && lblVis) {
+        btnVis.classList.toggle('on', state.layerVisible);
+        lblVis.textContent = state.layerVisible ? 'Visible' : 'Oculta';
+      }
+
+      const btnSave = document.getElementById('btnSavePageLayer');
+      const lblSave = document.getElementById('lblSaveLayer');
+      if (btnSave && lblSave && state.currentLayerKey) {
+        const isSaved = !!localStorage.getItem('ltg-layer:' + state.currentLayerKey);
+        btnSave.classList.toggle('saved', isSaved);
+        lblSave.textContent = isSaved ? '✅ Guardada (quitar)' : '💾 Guardar hoja';
+      }
     }
 
     function undoLastStroke() {
       if (state.strokes.length > 0) {
         state.strokes.pop();
+        if (state.currentLayerKey && state.keepStrokesInSession) {
+          if (state.strokes.length > 0) state.sessionLayers[state.currentLayerKey] = state.strokes;
+          else delete state.sessionLayers[state.currentLayerKey];
+        }
         redrawAllStrokes();
+        updateLayerControlsUI();
       }
     }
 
     function clearCanvas() {
       state.strokes = [];
       activeStroke = null;
+      if (state.currentLayerKey) {
+        delete state.sessionLayers[state.currentLayerKey];
+        try { localStorage.removeItem('ltg-layer:' + state.currentLayerKey); } catch (e) {}
+      }
       redrawAllStrokes();
+      updateLayerControlsUI();
     }
 
     /* ================= TECLADO, SWIPE Y DEEP LINKS ================= */
