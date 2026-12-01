@@ -27,7 +27,24 @@
       --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, select, textarea {
+      user-select: auto;
+      -webkit-user-select: auto;
+      -webkit-touch-callout: default;
+    }
+    img {
+      -webkit-user-drag: none;
+      user-drag: none;
+      -webkit-touch-callout: none;
+    }
     html, body {
       height: 100%;
       background: var(--bg);
@@ -537,6 +554,78 @@
     }
     #sessionRibbon.visible { display: flex; }
 
+    /* BARRA DE COLOR Y GROSOR PARA LÁPIZ Y RESALTADOR */
+    #drawOptionsBar {
+      display: none;
+      background: #131e33;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 7px 16px;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      z-index: 19;
+    }
+    #drawOptionsBar.visible { display: flex; }
+
+    .draw-opt-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .draw-opt-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .color-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.22);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .color-swatch:hover { transform: scale(1.1); }
+    .color-swatch.active {
+      border-color: #ffffff;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.75);
+      transform: scale(1.14);
+    }
+
+    .size-pill {
+      min-width: 44px;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: #f8fafc;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .size-pill:hover { background: #1e293b; }
+    .size-pill.active {
+      background: #38bdf8;
+      color: #082f49;
+      border-color: #38bdf8;
+    }
+    .size-dot {
+      display: inline-block;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
     /* STAGE */
     .reader-stage-wrap {
       position: relative;
@@ -587,6 +676,7 @@
       object-fit: contain;
       user-select: none;
       -webkit-user-drag: none;
+      pointer-events: none;
     }
 
     .pages-container.single-mode .page-slot img {
@@ -883,6 +973,18 @@
       </div>
     </div>
 
+    <!-- BARRA FLOTANTE DE COLORES Y GROSOR (LÁPIZ / RESALTADOR) -->
+    <div id="drawOptionsBar">
+      <div class="draw-opt-group">
+        <span class="draw-opt-label" id="drawOptTitle">Color:</span>
+        <div class="draw-opt-group" id="drawColorSwatches"></div>
+      </div>
+      <div class="draw-opt-group">
+        <span class="draw-opt-label">Grosor:</span>
+        <div class="draw-opt-group" id="drawSizePills"></div>
+      </div>
+    </div>
+
     <div class="reader-stage-wrap" id="stageWrap">
       <div class="pages-container" id="pagesContainer">
         <div class="page-slot" id="slotLeft">
@@ -941,7 +1043,47 @@
       cancelDownload: false,
       cachedUrls: new Set(),
       // Stroke history for non-stacking highlighter + undo
-      strokes: [] // { type: 'highlight'|'pen', points: [{x,y}] }
+      strokes: [], // { type: 'highlight'|'pen', color, baseWidth, points: [{nx,ny}] }
+      penColor: '#ef4444',
+      penSize: 5,
+      highlightColor: '#fde047',
+      highlightSize: 28
+    };
+
+    const DRAW_PRESETS = {
+      pen: {
+        label: '✏️ Lápiz · Color:',
+        colors: [
+          { hex: '#ef4444', name: 'Rojo' },
+          { hex: '#2563eb', name: 'Azul' },
+          { hex: '#16a34a', name: 'Verde' },
+          { hex: '#0f172a', name: 'Negro' },
+          { hex: '#9333ea', name: 'Morado' },
+          { hex: '#ea580c', name: 'Naranja' }
+        ],
+        sizes: [
+          { px: 3, label: 'Fino', dot: 5 },
+          { px: 5, label: 'Medio', dot: 8 },
+          { px: 9, label: 'Grueso', dot: 12 },
+          { px: 14, label: 'Extra', dot: 16 }
+        ]
+      },
+      highlight: {
+        label: '🖍️ Resaltador · Color:',
+        colors: [
+          { hex: '#fde047', name: 'Amarillo' },
+          { hex: '#86efac', name: 'Verde' },
+          { hex: '#f9a8d4', name: 'Rosa' },
+          { hex: '#7dd3fc', name: 'Azul cielo' },
+          { hex: '#fdba74', name: 'Naranja' }
+        ],
+        sizes: [
+          { px: 16, label: 'Delgado', dot: 7 },
+          { px: 28, label: 'Medio', dot: 11 },
+          { px: 42, label: 'Ancho', dot: 15 },
+          { px: 58, label: 'Extra', dot: 19 }
+        ]
+      }
     };
 
     /* ================= INIT ================= */
@@ -972,6 +1114,12 @@
       populateQuickDrawerProjects();
       setupDrawingCanvas();
       setupKeyboardAndSwipe();
+
+      // Desactivar menú contextual (clic derecho y toque prolongado en pantalla táctil)
+      document.addEventListener('contextmenu', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        e.preventDefault();
+      }, { capture: true });
 
       // Cerrar menú desplegable al hacer clic fuera
       document.addEventListener('click', (e) => {
@@ -1648,8 +1796,15 @@
 
       drawCanvas.addEventListener('pointerdown', (e) => {
         if (state.drawTool === 'none') return;
+        if (e.button === 2) return; // Ignorar clic derecho
         drawCanvas.setPointerCapture(e.pointerId);
-        activeStroke = { type: state.drawTool, points: [getPos(e)] };
+        const isHi = state.drawTool === 'highlight';
+        activeStroke = {
+          type: state.drawTool,
+          color: isHi ? state.highlightColor : state.penColor,
+          baseWidth: isHi ? state.highlightSize : state.penSize,
+          points: [getPos(e)]
+        };
         state.strokes.push(activeStroke);
         redrawAllStrokes();
       });
@@ -1684,11 +1839,11 @@
         targetCtx.lineJoin = 'round';
         if (stroke.type === 'highlight') {
           // Color sólido en la capa multiply: CSS controla opacidad uniforme (0.34) sin apilarse nunca
-          targetCtx.strokeStyle = '#fde047';
-          targetCtx.lineWidth = Math.max(18, Math.round(28 * state.zoom));
+          targetCtx.strokeStyle = stroke.color || '#fde047';
+          targetCtx.lineWidth = Math.max(12, Math.round((stroke.baseWidth || 28) * state.zoom));
         } else {
-          targetCtx.strokeStyle = 'rgba(239, 68, 68, 0.92)';
-          targetCtx.lineWidth = Math.max(3, Math.round(5 * state.zoom));
+          targetCtx.strokeStyle = stroke.color || '#ef4444';
+          targetCtx.lineWidth = Math.max(2, Math.round((stroke.baseWidth || 5) * state.zoom));
         }
         const x0 = stroke.points[0].nx * w;
         const y0 = stroke.points[0].ny * h;
@@ -1725,7 +1880,50 @@
       document.getElementById('btnToolPan').classList.toggle('active', tool === 'none');
       document.getElementById('btnToolHighlight').classList.toggle('active', tool === 'highlight');
       document.getElementById('btnToolPen').classList.toggle('active', tool === 'pen');
+      renderDrawOptionsBar();
       updatePannableState();
+    }
+
+    function renderDrawOptionsBar() {
+      const bar = document.getElementById('drawOptionsBar');
+      if (state.drawTool === 'none') {
+        bar.classList.remove('visible');
+        requestAnimationFrame(() => applyZoom());
+        return;
+      }
+      const preset = DRAW_PRESETS[state.drawTool];
+      const activeColor = state.drawTool === 'highlight' ? state.highlightColor : state.penColor;
+      const activeSize = state.drawTool === 'highlight' ? state.highlightSize : state.penSize;
+
+      document.getElementById('drawOptTitle').textContent = preset.label;
+      document.getElementById('drawColorSwatches').innerHTML = preset.colors.map(c => `
+        <button type="button" class="color-swatch ${c.hex === activeColor ? 'active' : ''}"
+          style="background:${c.hex};" title="${c.name}"
+          onclick="selectDrawColor('${c.hex}')"></button>
+      `).join('');
+
+      document.getElementById('drawSizePills').innerHTML = preset.sizes.map(s => `
+        <button type="button" class="size-pill ${s.px === activeSize ? 'active' : ''}"
+          onclick="selectDrawSize(${s.px})">
+          <span class="size-dot" style="width:${s.dot}px; height:${s.dot}px;"></span>
+          <span>${s.label}</span>
+        </button>
+      `).join('');
+
+      bar.classList.add('visible');
+      requestAnimationFrame(() => applyZoom());
+    }
+
+    function selectDrawColor(hex) {
+      if (state.drawTool === 'highlight') state.highlightColor = hex;
+      else if (state.drawTool === 'pen') state.penColor = hex;
+      renderDrawOptionsBar();
+    }
+
+    function selectDrawSize(px) {
+      if (state.drawTool === 'highlight') state.highlightSize = px;
+      else if (state.drawTool === 'pen') state.penSize = px;
+      renderDrawOptionsBar();
     }
 
     function undoLastStroke() {

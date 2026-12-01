@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'ltg-shell-v3';
+const SHELL_CACHE = 'ltg-shell-v4';
 const PAGES_CACHE = 'ltg-pages-v1';
 
 const SHELL_ASSETS = [
