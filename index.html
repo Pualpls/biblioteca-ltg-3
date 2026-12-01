@@ -61,11 +61,7 @@
       margin-bottom: 18px;
     }
 
-    .brand-col {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .brand-col { display: flex; flex-direction: column; gap: 4px; }
 
     .school-pill {
       display: inline-flex;
@@ -87,12 +83,7 @@
       color: #ffffff;
     }
 
-    .header-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 
     .btn {
       display: inline-flex;
@@ -124,7 +115,7 @@
     .btn-ghost { background: rgba(15, 23, 42, 0.6); }
     .btn-sm { padding: 7px 12px; min-height: 38px; font-size: 0.84rem; border-radius: 10px; }
 
-    /* TABS */
+    /* MAIN NAV TABS + DROPDOWN DE PROYECTOS */
     .main-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -137,6 +128,7 @@
     .tab-group {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 10px;
     }
 
@@ -156,12 +148,63 @@
       transition: all 0.15s ease;
     }
 
+    .tab-btn:hover { background: var(--bg-card); color: #ffffff; }
     .tab-btn.active {
       background: linear-gradient(135deg, #2563eb, #4f46e5);
       color: #ffffff;
       border-color: rgba(147, 197, 253, 0.5);
       box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
     }
+
+    /* DROPDOWN ESCALABLE DE PROYECTOS */
+    .dropdown-wrap { position: relative; display: inline-block; }
+
+    .dropdown-panel {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 340px;
+      max-width: 92vw;
+      background: #131e33;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 200;
+    }
+    .dropdown-panel.open { display: flex; }
+
+    .dropdown-header {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      padding: 6px 10px 4px;
+    }
+
+    .proj-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: #f8fafc;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .proj-option:hover { background: #1e293b; border-color: #f59e0b; }
+    .proj-option.selected { border-color: #38bdf8; background: rgba(56, 189, 248, 0.14); }
+    .proj-option-icon { font-size: 1.5rem; flex-shrink: 0; }
+    .proj-option-title { font-size: 0.94rem; font-weight: 800; color: #ffffff; }
+    .proj-option-sub { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
 
     .cache-status-pill {
       display: inline-flex;
@@ -209,13 +252,13 @@
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
 
-    /* PROYECTO PRESELECTED SECTION */
+    /* PROYECTO VIEW */
     .project-banner {
       background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(139, 92, 246, 0.14));
       border: 1px solid rgba(245, 158, 11, 0.35);
       border-radius: 18px;
       padding: 16px 20px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -226,29 +269,44 @@
     .project-banner h2 { font-size: 1.25rem; color: #fde68a; }
     .project-banner p { font-size: 0.9rem; color: #cbd5e1; margin-top: 2px; }
 
-    .filter-chips {
+    .subtabs-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       margin-bottom: 14px;
     }
 
-    .chip {
-      padding: 8px 14px;
-      border-radius: 999px;
+    .subtab-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .subtab-btn {
+      padding: 9px 16px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--bg-panel);
       color: #cbd5e1;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
     }
-
-    .chip.active {
+    .subtab-btn.active {
       background: #f59e0b;
       color: #0f172a;
       border-color: #f59e0b;
     }
+
+    .filter-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: #cbd5e1;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active { background: #38bdf8; color: #082f49; border-color: #38bdf8; }
 
     .selection-grid {
       display: grid;
@@ -269,21 +327,8 @@
       cursor: pointer;
       transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
     }
-
-    .sel-card:hover {
-      background: var(--bg-card);
-      transform: translateY(-2px);
-      border-color: rgba(248, 250, 252, 0.35);
-    }
-
-    .sel-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
+    .sel-card:hover { background: var(--bg-card); transform: translateY(-2px); border-color: rgba(248, 250, 252, 0.35); }
+    .sel-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     .sel-sesion {
       font-size: 0.78rem;
       font-weight: 800;
@@ -294,7 +339,6 @@
       padding: 4px 10px;
       border-radius: 999px;
     }
-
     .sel-pages-badge {
       font-size: 0.85rem;
       font-weight: 800;
@@ -304,19 +348,8 @@
       padding: 4px 10px;
       border-radius: 999px;
     }
-
-    .sel-book {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .sel-tema {
-      font-size: 0.88rem;
-      color: #cbd5e1;
-      line-height: 1.38;
-    }
-
+    .sel-book { font-size: 1.05rem; font-weight: 800; color: #ffffff; }
+    .sel-tema { font-size: 0.88rem; color: #cbd5e1; line-height: 1.38; }
     .sel-footer {
       display: flex;
       align-items: center;
@@ -344,7 +377,6 @@
       box-shadow: var(--shadow);
       transition: transform 0.14s ease, border-color 0.15s ease;
     }
-
     .book-card:hover { transform: translateY(-3px); border-color: rgba(248, 250, 252, 0.35); }
 
     .book-cover-wrap {
@@ -357,7 +389,6 @@
       padding: 12px;
       cursor: pointer;
     }
-
     .book-cover-wrap img {
       max-height: 100%;
       max-width: 100%;
@@ -365,7 +396,6 @@
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
       object-fit: contain;
     }
-
     .book-badge {
       position: absolute;
       top: 10px;
@@ -378,7 +408,6 @@
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid rgba(255, 255, 255, 0.18);
     }
-
     .book-offline-badge {
       position: absolute;
       top: 10px;
@@ -391,40 +420,16 @@
       color: #cbd5e1;
       border: 1px solid rgba(148, 163, 184, 0.3);
     }
+    .book-offline-badge.full { background: rgba(16, 185, 129, 0.9); color: #022c22; border-color: transparent; }
 
-    .book-offline-badge.full {
-      background: rgba(16, 185, 129, 0.9);
-      color: #022c22;
-      border-color: transparent;
-    }
-
-    .book-body {
-      padding: 14px 16px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-    }
-
+    .book-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .book-title { font-size: 1.06rem; font-weight: 800; color: #ffffff; }
     .book-sub { font-size: 0.82rem; color: var(--muted); }
     .book-meta { font-size: 0.8rem; color: #94a3b8; display: flex; gap: 10px; flex-wrap: wrap; }
-
-    .book-actions {
-      margin-top: auto;
-      padding-top: 8px;
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 8px;
-    }
+    .book-actions { margin-top: auto; padding-top: 8px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 
     /* IMPRIMIBLES GRID */
-    .impr-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 14px;
-    }
-
+    .impr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
     .impr-card {
       background: var(--bg-panel);
       border: 1px solid var(--border);
@@ -436,7 +441,6 @@
       cursor: pointer;
       transition: transform 0.12s ease, background 0.15s ease;
     }
-
     .impr-card:hover { background: var(--bg-card); transform: translateY(-2px); }
     .impr-thumb {
       width: 78px;
@@ -475,33 +479,10 @@
       z-index: 20;
     }
 
-    .rt-left, .rt-center, .rt-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .reader-title-box {
-      display: flex;
-      flex-direction: column;
-      max-width: 340px;
-    }
-    .reader-title {
-      font-size: 0.98rem;
-      font-weight: 800;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .reader-sub {
-      font-size: 0.76rem;
-      color: #fde68a;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .rt-left, .rt-center, .rt-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .reader-title-box { display: flex; flex-direction: column; max-width: 310px; }
+    .reader-title { font-size: 0.98rem; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reader-sub { font-size: 0.76rem; color: #fde68a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .page-jump-wrap {
       display: inline-flex;
@@ -513,7 +494,6 @@
       padding: 4px 10px;
       min-height: 42px;
     }
-
     .page-jump-wrap input {
       width: 64px;
       background: #0f172a;
@@ -541,11 +521,7 @@
       gap: 6px;
     }
     .tool-btn:hover { background: #334155; }
-    .tool-btn.active {
-      background: #f59e0b;
-      color: #0f172a;
-      border-color: #f59e0b;
-    }
+    .tool-btn.active { background: #f59e0b; color: #0f172a; border-color: #f59e0b; }
 
     /* SESSION CONTEXT RIBBON */
     #sessionRibbon {
@@ -610,10 +586,6 @@
       max-width: 90vw;
     }
 
-    .page-slot.zoomed img {
-      max-width: none;
-    }
-
     .page-num-tag {
       position: absolute;
       bottom: 8px;
@@ -628,7 +600,19 @@
       pointer-events: none;
     }
 
-    /* DRAWING OVERLAY CANVAS */
+    /* CAPAS DE ANOTACIÓN SEPARADAS:
+       #highlightCanvas usa mix-blend-mode: multiply + opacidad uniforme (jamás se apila ni tapa el texto) */
+    #highlightCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 14;
+      mix-blend-mode: multiply;
+      opacity: 0.34;
+    }
+
     #drawCanvas {
       position: absolute;
       inset: 0;
@@ -637,6 +621,7 @@
       pointer-events: none;
       z-index: 15;
     }
+
     #drawCanvas.drawing-active {
       pointer-events: auto;
       cursor: crosshair;
@@ -680,19 +665,8 @@
       gap: 14px;
       z-index: 20;
     }
-    .reader-footer input[type="range"] {
-      flex: 1;
-      accent-color: #f59e0b;
-      height: 8px;
-      cursor: pointer;
-    }
-    .footer-label {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #cbd5e1;
-      min-width: 150px;
-      text-align: right;
-    }
+    .reader-footer input[type="range"] { flex: 1; accent-color: #f59e0b; height: 8px; cursor: pointer; }
+    .footer-label { font-size: 0.84rem; font-weight: 700; color: #cbd5e1; min-width: 150px; text-align: right; }
 
     /* QUICK PROJECT DRAWER INSIDE READER */
     #quickDrawer {
@@ -712,21 +686,26 @@
     }
     #quickDrawer.open { display: flex; }
     .qd-header {
-      padding: 12px 16px;
+      padding: 12px 14px;
       background: #1e293b;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       font-weight: 800;
       color: #fde68a;
     }
-    .qd-list {
-      overflow-y: auto;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .qd-select {
+      flex: 1;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 0.86rem;
     }
+    .qd-list { overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
     .qd-item {
       background: #0f172a;
       border: 1px solid var(--border);
@@ -741,7 +720,6 @@
     .qd-item .q-b { font-size: 0.9rem; font-weight: 700; margin-top: 2px; }
     .qd-item .q-t { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
 
-    /* LOADING INDICATOR */
     .loading-toast {
       position: fixed;
       bottom: 58px;
@@ -762,7 +740,7 @@
     @media (max-width: 900px) {
       .pages-container { padding: 8px 12px; }
       .nav-arrow { width: 42px; height: 76px; font-size: 1.4rem; }
-      .reader-title-box { max-width: 180px; }
+      .reader-title-box { max-width: 170px; }
     }
   </style>
 </head>
@@ -776,9 +754,6 @@
         <h1>📚 Biblioteca Digital LTG 3° e Imprimibles del Aula</h1>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn btn-green" id="btnCacheProject" onclick="cacheCurrentProject()">
-          💾 Guardar Proyecto 4 sin internet
-        </button>
         <a class="btn btn-ghost" href="https://pualpls.github.io/juegos-interactivos/">
           🎮 Volver al Portal de Juegos
         </a>
@@ -793,52 +768,67 @@
 
     <div class="main-tabs">
       <div class="tab-group">
-        <button type="button" class="tab-btn active" id="tabProyecto" onclick="switchTab('proyecto')">
-          🪅 Páginas del Proyecto 4
-        </button>
-        <button type="button" class="tab-btn" id="tabLibros" onclick="switchTab('libros')">
+        <!-- VISTA INICIAL POR DEFECTO: TODOS LOS LIBROS -->
+        <button type="button" class="tab-btn active" id="tabLibros" onclick="showBooksView()">
           📚 Todos los Libros SEP (7)
         </button>
-        <button type="button" class="tab-btn" id="tabImprimibles" onclick="switchTab('imprimibles')">
-          📄 Imprimibles Proyectables · P4
-        </button>
+
+        <!-- MENÚ DESPLEGABLE ESCALABLE DE PROYECTOS -->
+        <div class="dropdown-wrap" id="projectsDropdownWrap">
+          <button type="button" class="tab-btn" id="btnProjectsDropdown" onclick="toggleProjectsDropdown(event)" aria-expanded="false">
+            <span id="btnProjectsLabel">📁 Proyectos</span>
+            <span id="projectsArrow">▾</span>
+          </button>
+          <div class="dropdown-panel" id="projectsDropdownPanel" role="menu">
+            <div class="dropdown-header">📁 Elegir Proyecto para ver páginas e imprimibles</div>
+            <div id="projectsDropdownList"></div>
+          </div>
+        </div>
       </div>
+
       <div class="cache-status-pill" id="globalCachePill">
-        ⚡ Caché automática activa (0 págs. guardadas)
+        ⚡ Caché offline: 0 páginas guardadas
       </div>
     </div>
 
-    <!-- TAB 1: PÁGINAS PRESELECCIONADAS DEL PROYECTO 4 -->
-    <section class="tab-panel active" id="panelProyecto">
-      <div class="project-banner">
-        <div>
-          <h2 id="projTitle">🪅 Proyecto 4: Instructivos, juguetes reciclados y piñatas</h2>
-          <p id="projSub">Selecciona cualquier sesión para abrir directamente la página exacta del libro y seguir explorando libremente.</p>
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('imprimibles')">📄 Ver Imprimibles del Proyecto</button>
-          <button type="button" class="btn btn-sky btn-sm" onclick="switchTab('libros')">📚 Explorar los 7 Libros</button>
-        </div>
-      </div>
-
-      <div class="filter-chips" id="blockFilters"></div>
-      <div class="selection-grid" id="selectionGrid"></div>
-    </section>
-
-    <!-- TAB 2: ESTANTERÍA DE LOS 7 LIBROS -->
-    <section class="tab-panel" id="panelLibros">
+    <!-- PANEL 1 (POR DEFECTO): ESTANTERÍA DE LOS 7 LIBROS SEP -->
+    <section class="tab-panel active" id="panelLibros">
       <div class="books-grid" id="booksGrid"></div>
     </section>
 
-    <!-- TAB 3: IMPRIMIBLES PROYECTABLES DEL PROYECTO 4 -->
-    <section class="tab-panel" id="panelImprimibles">
-      <div class="project-banner" style="border-color: rgba(56, 189, 248, 0.4); background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(16, 185, 129, 0.12));">
+    <!-- PANEL 2: PROYECTO SELECCIONADO (PÁGINAS SEP + IMPRIMIBLES) -->
+    <section class="tab-panel" id="panelProyecto">
+      <div class="project-banner">
         <div>
-          <h2 style="color:#7dd3fc;">📄 Hojas Imprimibles Proyectables · Proyecto 4</h2>
-          <p>Proyecta en grande las lecturas, plantillas, tableros y ejercicios del aula mientras el grupo trabaja en su hoja impresa (sin exámenes).</p>
+          <h2 id="projTitle">📁 Proyecto</h2>
+          <p id="projSub">Selecciona cualquier sesión para abrir directamente la página exacta del libro y seguir explorando libremente.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-green btn-sm" id="btnCacheProject" onclick="cacheSelectedProject()">
+            💾 Guardar proyecto sin internet
+          </button>
         </div>
       </div>
-      <div class="impr-grid" id="imprGrid"></div>
+
+      <div class="subtabs-row">
+        <div class="subtab-pills">
+          <button type="button" class="subtab-btn active" id="subtabPaginas" onclick="switchProjectSubtab('paginas')">
+            📖 Páginas de Libros SEP
+          </button>
+          <button type="button" class="subtab-btn" id="subtabImprimibles" onclick="switchProjectSubtab('imprimibles')">
+            📄 Imprimibles Proyectables
+          </button>
+        </div>
+      </div>
+
+      <div id="projPaginasWrap">
+        <div class="filter-chips" id="blockFilters"></div>
+        <div class="selection-grid" id="selectionGrid"></div>
+      </div>
+
+      <div id="projImprimiblesWrap" style="display:none;">
+        <div class="impr-grid" id="imprGrid"></div>
+      </div>
     </section>
   </div>
 
@@ -868,10 +858,11 @@
 
       <div class="rt-right">
         <button type="button" class="tool-btn active" id="btnToolPan" onclick="setDrawTool('none')" title="Navegar y mover">✋ Mover</button>
-        <button type="button" class="tool-btn" id="btnToolHighlight" onclick="setDrawTool('highlight')" title="Resaltador amarillo temporal">🖍️ Resaltar</button>
+        <button type="button" class="tool-btn" id="btnToolHighlight" onclick="setDrawTool('highlight')" title="Resaltador amarillo transparente">🖍️ Resaltar</button>
         <button type="button" class="tool-btn" id="btnToolPen" onclick="setDrawTool('pen')" title="Lápiz rojo temporal">✏️ Lápiz</button>
+        <button type="button" class="tool-btn" onclick="undoLastStroke()" title="Deshacer último trazo">↩</button>
         <button type="button" class="tool-btn" onclick="clearCanvas()" title="Borrar anotaciones">🗑️</button>
-        <button type="button" class="tool-btn" onclick="toggleQuickDrawer()" title="Cambiar a otra página del Proyecto 4">🪅 Proyecto 4</button>
+        <button type="button" class="tool-btn" onclick="toggleQuickDrawer()" title="Elegir páginas preseleccionadas de un proyecto">📁 Proyectos</button>
         <button type="button" class="tool-btn" onclick="toggleFullscreen()" title="Pantalla completa">⛶</button>
       </div>
     </div>
@@ -879,7 +870,7 @@
     <div id="sessionRibbon">
       <div id="sessionRibbonText" style="font-weight:700; color:#fde68a;"></div>
       <div style="display:flex; gap:8px; align-items:center;">
-        <button type="button" class="tool-btn" style="min-height:32px; padding:4px 10px;" id="btnReturnStart" onclick="returnToPlannedStart()">↩ Volver al inicio de la sesión</button>
+        <button type="button" class="tool-btn" style="min-height:32px; padding:4px 10px;" onclick="returnToPlannedStart()">↩ Volver al inicio de la sesión</button>
         <button type="button" class="tool-btn" style="min-height:32px; padding:4px 10px;" onclick="hideSessionRibbon()">✕</button>
       </div>
     </div>
@@ -894,6 +885,7 @@
           <img id="imgRight" alt="Página derecha">
           <span class="page-num-tag" id="tagRight"></span>
         </div>
+        <canvas id="highlightCanvas"></canvas>
         <canvas id="drawCanvas"></canvas>
       </div>
     </div>
@@ -909,8 +901,8 @@
 
     <div id="quickDrawer">
       <div class="qd-header">
-        <span>🪅 Accesos del Proyecto 4</span>
-        <button type="button" class="tool-btn" style="min-height:30px; padding:2px 10px;" onclick="toggleQuickDrawer()">✕</button>
+        <select class="qd-select" id="qdProjectSelect" onchange="onQuickDrawerProjectChange(this.value)"></select>
+        <button type="button" class="tool-btn" style="min-height:30px; padding:2px 10px;" onclick="toggleQuickDrawer(false)">✕</button>
       </div>
       <div class="qd-list" id="quickDrawerList"></div>
     </div>
@@ -925,22 +917,26 @@
       books: [],
       booksMap: {},
       proyectos: [],
-      activeProject: null,
+      proyectosMap: {},
+      selectedProjectId: null,
+      projectSubtab: 'paginas', // 'paginas' | 'imprimibles'
       activeBlockFilter: 'Todos',
       // Reader state
-      mode: 'book', // 'book' | 'imprimible'
+      mode: 'book',
       currentBook: null,
       currentImpr: null,
-      pdfPage: 1,       // 1-based index into currentBook or currentImpr.pages
+      pdfPage: 1,
       viewMode: window.innerWidth >= 900 ? 'spread' : 'single',
       zoom: 1,
       drawTool: 'none',
-      plannedContext: null, // { sesion, startPage, endPage, tema }
+      plannedContext: null,
       cancelDownload: false,
-      cachedUrls: new Set()
+      cachedUrls: new Set(),
+      // Stroke history for non-stacking highlighter + undo
+      strokes: [] // { type: 'highlight'|'pen', points: [{x,y}] }
     };
 
-    /* ================= INIT & SERVICE WORKER ================= */
+    /* ================= INIT ================= */
     async function init() {
       if ('serviceWorker' in navigator) {
         try { await navigator.serviceWorker.register('./sw.js'); } catch (e) { console.warn('SW:', e); }
@@ -955,16 +951,28 @@
 
       state.books = booksData.books || [];
       state.books.forEach(b => state.booksMap[b.id] = b);
+
       state.proyectos = proyData.proyectos || [];
-      state.activeProject = state.proyectos[0] || null;
+      state.proyectos.forEach(p => state.proyectosMap[p.id] = p);
+      if (state.proyectos.length > 0) {
+        state.selectedProjectId = state.proyectos[0].id;
+      }
 
       await refreshCachedUrls();
-      renderProjectPanel();
       renderBooksGrid();
-      renderImprimiblesGrid();
-      renderQuickDrawer();
+      renderProjectsDropdown();
+      populateQuickDrawerProjects();
       setupDrawingCanvas();
       setupKeyboardAndSwipe();
+
+      // Cerrar menú desplegable al hacer clic fuera
+      document.addEventListener('click', (e) => {
+        const wrap = document.getElementById('projectsDropdownWrap');
+        if (wrap && !wrap.contains(e.target)) {
+          closeProjectsDropdown();
+        }
+      });
+
       handleDeepLink();
     }
 
@@ -1058,9 +1066,7 @@
       setTimeout(() => { banner.classList.remove('visible'); }, 3500);
     }
 
-    function cancelCacheDownload() {
-      state.cancelDownload = true;
-    }
+    function cancelCacheDownload() { state.cancelDownload = true; }
 
     function bookPageUrl(book, pdfPage) {
       return book.pagePattern.replace('{num}', String(pdfPage).padStart(3, '0'));
@@ -1077,84 +1083,93 @@
       cacheUrlList(urls, book.title);
     }
 
-    function cacheCurrentProject() {
-      if (!state.activeProject) return;
+    function cacheSelectedProject() {
+      const proj = state.proyectosMap[state.selectedProjectId];
+      if (!proj) return;
       const urls = [];
-      // Portadas
       state.books.forEach(b => urls.push(b.cover));
-      // Todas las páginas preseleccionadas (+2 páginas extra de margen antes y después)
-      (state.activeProject.selecciones || []).forEach(sel => {
+      (proj.selecciones || []).forEach(sel => {
         const book = state.booksMap[sel.bookId];
         if (!book) return;
         const startPdf = Math.max(1, sel.startPage + book.offset - 1);
         const endPdf = Math.min(book.totalPdfPages, sel.endPage + book.offset + 2);
-        for (let p = startPdf; p <= endPdf; p++) {
-          urls.push(bookPageUrl(book, p));
-        }
+        for (let p = startPdf; p <= endPdf; p++) urls.push(bookPageUrl(book, p));
       });
-      // Todos los imprimibles del proyecto
-      (state.activeProject.imprimibles || []).forEach(imp => {
-        imp.pages.forEach(u => urls.push(u));
-      });
-      cacheUrlList(urls, 'Proyecto 4 (Páginas LTG + Imprimibles)');
+      (proj.imprimibles || []).forEach(imp => imp.pages.forEach(u => urls.push(u)));
+      cacheUrlList(urls, `Proyecto ${proj.numero} (Páginas LTG + Imprimibles)`);
+    }
+
+    /* ================= HOME NAVIGATION ================= */
+    function showBooksView() {
+      closeProjectsDropdown();
+      document.getElementById('tabLibros').classList.add('active');
+      document.getElementById('btnProjectsDropdown').classList.remove('active');
+      document.getElementById('btnProjectsLabel').textContent = '📁 Proyectos';
+      document.getElementById('panelLibros').classList.add('active');
+      document.getElementById('panelProyecto').classList.remove('active');
+    }
+
+    function toggleProjectsDropdown(evt) {
+      if (evt) evt.stopPropagation();
+      const panel = document.getElementById('projectsDropdownPanel');
+      const btn = document.getElementById('btnProjectsDropdown');
+      const willOpen = !panel.classList.contains('open');
+      panel.classList.toggle('open', willOpen);
+      btn.setAttribute('aria-expanded', String(willOpen));
+    }
+
+    function closeProjectsDropdown() {
+      const panel = document.getElementById('projectsDropdownPanel');
+      const btn = document.getElementById('btnProjectsDropdown');
+      if (panel) panel.classList.remove('open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function selectProject(projectId, subtab = 'paginas') {
+      const proj = state.proyectosMap[projectId];
+      if (!proj) return;
+      state.selectedProjectId = projectId;
+      state.activeBlockFilter = 'Todos';
+      state.projectSubtab = subtab;
+      closeProjectsDropdown();
+
+      document.getElementById('tabLibros').classList.remove('active');
+      document.getElementById('btnProjectsDropdown').classList.add('active');
+      document.getElementById('btnProjectsLabel').textContent = `${proj.icono || '📁'} Proyecto ${proj.numero}`;
+
+      document.getElementById('panelLibros').classList.remove('active');
+      document.getElementById('panelProyecto').classList.add('active');
+
+      renderProjectsDropdown();
+      renderProjectView();
+      switchProjectSubtab(subtab);
+    }
+
+    function switchProjectSubtab(subtab) {
+      state.projectSubtab = subtab;
+      document.getElementById('subtabPaginas').classList.toggle('active', subtab === 'paginas');
+      document.getElementById('subtabImprimibles').classList.toggle('active', subtab === 'imprimibles');
+      document.getElementById('projPaginasWrap').style.display = subtab === 'paginas' ? 'block' : 'none';
+      document.getElementById('projImprimiblesWrap').style.display = subtab === 'imprimibles' ? 'block' : 'none';
     }
 
     /* ================= HOME RENDERING ================= */
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      if (tab === 'proyecto') {
-        document.getElementById('tabProyecto').classList.add('active');
-        document.getElementById('panelProyecto').classList.add('active');
-      } else if (tab === 'libros') {
-        document.getElementById('tabLibros').classList.add('active');
-        document.getElementById('panelLibros').classList.add('active');
-      } else {
-        document.getElementById('tabImprimibles').classList.add('active');
-        document.getElementById('panelImprimibles').classList.add('active');
-      }
-    }
-
-    function renderProjectPanel() {
-      if (!state.activeProject) return;
-      const sels = state.activeProject.selecciones || [];
-      const blocks = ['Todos', ...new Set(sels.map(s => s.bloque))];
-
-      const filtersEl = document.getElementById('blockFilters');
-      filtersEl.innerHTML = blocks.map(b => `
-        <button type="button" class="chip ${b === state.activeBlockFilter ? 'active' : ''}" onclick="setBlockFilter('${b.replace(/'/g, "\\'")}')">${b}</button>
-      `).join('');
-
-      const filtered = state.activeBlockFilter === 'Todos'
-        ? sels
-        : sels.filter(s => s.bloque === state.activeBlockFilter);
-
-      const grid = document.getElementById('selectionGrid');
-      grid.innerHTML = filtered.map((s) => {
-        const book = state.booksMap[s.bookId];
-        const accent = book ? book.accent : '#f59e0b';
-        const pageLabel = s.startPage === s.endPage ? `Pág. ${s.startPage}` : `Págs. ${s.startPage}–${s.endPage}`;
-        const origIdx = sels.indexOf(s);
+    function renderProjectsDropdown() {
+      const list = document.getElementById('projectsDropdownList');
+      list.innerHTML = state.proyectos.map(p => {
+        const isSel = p.id === state.selectedProjectId && document.getElementById('panelProyecto').classList.contains('active');
+        const nPags = (p.selecciones || []).length;
+        const nImp = (p.imprimibles || []).length;
         return `
-          <div class="sel-card" style="border-left-color:${accent}" onclick="openSelection(${origIdx})">
-            <div class="sel-top">
-              <span class="sel-sesion">${s.sesion}</span>
-              <span class="sel-pages-badge">${pageLabel}</span>
+          <button type="button" class="proj-option ${isSel ? 'selected' : ''}" onclick="selectProject('${p.id}', 'paginas')">
+            <span class="proj-option-icon">${p.icono || '📁'}</span>
+            <div>
+              <div class="proj-option-title">Proyecto ${p.numero} · ${p.mes}</div>
+              <div class="proj-option-sub">${p.nombre.replace(/^Proyecto \d+:\s*/i, '')} (${nPags} lecturas SEP · ${nImp} imprimibles)</div>
             </div>
-            <div class="sel-book">📖 ${s.bookTitle}</div>
-            <div class="sel-tema">${s.tema}</div>
-            <div class="sel-footer">
-              <span>${s.bloque}</span>
-              <span style="color:#7dd3fc; font-weight:700;">Proyectar ➔</span>
-            </div>
-          </div>
+          </button>
         `;
       }).join('');
-    }
-
-    function setBlockFilter(b) {
-      state.activeBlockFilter = b;
-      renderProjectPanel();
     }
 
     function renderBooksGrid() {
@@ -1183,11 +1198,47 @@
       updateCacheIndicators();
     }
 
-    function renderImprimiblesGrid() {
-      const grid = document.getElementById('imprGrid');
-      const imps = (state.activeProject && state.activeProject.imprimibles) || [];
-      grid.innerHTML = imps.map((imp, idx) => `
-        <div class="impr-card" onclick="openImprimible(${idx})">
+    function renderProjectView() {
+      const proj = state.proyectosMap[state.selectedProjectId];
+      if (!proj) return;
+
+      document.getElementById('projTitle').textContent = `${proj.icono || '📁'} ${proj.nombre} (${proj.mes})`;
+      document.getElementById('projSub').textContent = proj.resumen || 'Selecciona una sesión para ir directo a la página del libro.';
+      document.getElementById('btnCacheProject').textContent = `💾 Guardar Proyecto ${proj.numero} sin internet`;
+
+      const sels = proj.selecciones || [];
+      const blocks = ['Todos', ...new Set(sels.map(s => s.bloque))];
+
+      document.getElementById('blockFilters').innerHTML = blocks.map(b => `
+        <button type="button" class="chip ${b === state.activeBlockFilter ? 'active' : ''}" onclick="setBlockFilter('${b.replace(/'/g, "\\'")}')">${b}</button>
+      `).join('');
+
+      const filtered = state.activeBlockFilter === 'Todos' ? sels : sels.filter(s => s.bloque === state.activeBlockFilter);
+      document.getElementById('selectionGrid').innerHTML = filtered.map(s => {
+        const book = state.booksMap[s.bookId];
+        const accent = book ? book.accent : '#f59e0b';
+        const pageLabel = s.startPage === s.endPage ? `Pág. ${s.startPage}` : `Págs. ${s.startPage}–${s.endPage}`;
+        const origIdx = sels.indexOf(s);
+        return `
+          <div class="sel-card" style="border-left-color:${accent}" onclick="openSelection('${proj.id}', ${origIdx})">
+            <div class="sel-top">
+              <span class="sel-sesion">${s.sesion}</span>
+              <span class="sel-pages-badge">${pageLabel}</span>
+            </div>
+            <div class="sel-book">📖 ${s.bookTitle}</div>
+            <div class="sel-tema">${s.tema}</div>
+            <div class="sel-footer">
+              <span>${s.bloque}</span>
+              <span style="color:#7dd3fc; font-weight:700;">Proyectar ➔</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const imps = proj.imprimibles || [];
+      document.getElementById('subtabImprimibles').style.display = imps.length > 0 ? 'inline-block' : 'none';
+      document.getElementById('imprGrid').innerHTML = imps.map((imp, idx) => `
+        <div class="impr-card" onclick="openImprimible('${proj.id}', ${idx})">
           <img class="impr-thumb" src="${imp.pages[0]}" alt="${imp.title}" loading="lazy">
           <div class="impr-info">
             <div class="impr-meta">${imp.sesion}</div>
@@ -1198,14 +1249,36 @@
       `).join('');
     }
 
-    function renderQuickDrawer() {
+    function setBlockFilter(b) {
+      state.activeBlockFilter = b;
+      renderProjectView();
+    }
+
+    /* ================= QUICK DRAWER (ESCALABLE A TODOS LOS PROYECTOS) ================= */
+    function populateQuickDrawerProjects() {
+      const sel = document.getElementById('qdProjectSelect');
+      sel.innerHTML = state.proyectos.map(p =>
+        `<option value="${p.id}">${p.icono || '📁'} Proyecto ${p.numero} · ${p.mes}</option>`
+      ).join('');
+      if (state.selectedProjectId) {
+        sel.value = state.selectedProjectId;
+        renderQuickDrawerList(state.selectedProjectId);
+      }
+    }
+
+    function onQuickDrawerProjectChange(projId) {
+      renderQuickDrawerList(projId);
+    }
+
+    function renderQuickDrawerList(projId) {
+      const proj = state.proyectosMap[projId];
       const list = document.getElementById('quickDrawerList');
-      if (!state.activeProject) return;
-      const sels = state.activeProject.selecciones || [];
+      if (!proj) { list.innerHTML = ''; return; }
+      const sels = proj.selecciones || [];
       list.innerHTML = sels.map((s, idx) => {
         const range = s.startPage === s.endPage ? `Pág. ${s.startPage}` : `Págs. ${s.startPage}–${s.endPage}`;
         return `
-          <button type="button" class="qd-item" onclick="openSelection(${idx}); toggleQuickDrawer(false);">
+          <button type="button" class="qd-item" onclick="openSelection('${proj.id}', ${idx}); toggleQuickDrawer(false);">
             <div class="q-s">${s.sesion} · ${range}</div>
             <div class="q-b">📖 ${s.bookTitle}</div>
             <div class="q-t">${s.tema}</div>
@@ -1215,10 +1288,14 @@
     }
 
     /* ================= READER LOGIC ================= */
-    function openSelection(idx) {
-      const s = state.activeProject.selecciones[idx];
+    function openSelection(projectId, idx) {
+      const proj = state.proyectosMap[projectId];
+      if (!proj) return;
+      const s = (proj.selecciones || [])[idx];
       if (!s) return;
+      state.selectedProjectId = projectId;
       openBook(s.bookId, s.startPage, {
+        projectId,
         sesion: s.sesion,
         startPage: s.startPage,
         endPage: s.endPage,
@@ -1254,9 +1331,12 @@
       syncUrl();
     }
 
-    function openImprimible(idx) {
-      const imp = state.activeProject.imprimibles[idx];
+    function openImprimible(projectId, idx) {
+      const proj = state.proyectosMap[projectId];
+      if (!proj) return;
+      const imp = (proj.imprimibles || [])[idx];
       if (!imp) return;
+      state.selectedProjectId = projectId;
       state.mode = 'imprimible';
       state.currentImpr = imp;
       state.currentBook = null;
@@ -1310,9 +1390,7 @@
       }
     }
 
-    function hideSessionRibbon() {
-      document.getElementById('sessionRibbon').classList.remove('visible');
-    }
+    function hideSessionRibbon() { document.getElementById('sessionRibbon').classList.remove('visible'); }
 
     function returnToPlannedStart() {
       if (!state.plannedContext || !state.currentBook) return;
@@ -1333,11 +1411,8 @@
       const book = state.currentBook;
       const total = book.totalPdfPages;
       if (state.viewMode === 'single') return [state.pdfPage];
-
-      // Portada sola
       if (state.pdfPage === 1) return [1];
 
-      // Alinear página impresa PAR a la izquierda y página impresa IMPAR a la derecha
       const printed = state.pdfPage - book.offset;
       let leftPdf;
       if (printed <= 0) {
@@ -1406,7 +1481,6 @@
         imgRight.removeAttribute('src');
       }
 
-      // Actualizar controles y etiquetas
       const total = state.mode === 'book' ? state.currentBook.totalPdfPages : state.currentImpr.pages.length;
       document.getElementById('pageSlider').value = pages[0];
       document.getElementById('btnPrev').disabled = pages[0] <= 1;
@@ -1429,12 +1503,9 @@
     }
 
     function preloadNeighbors(lastPage, firstPage, total, getUrl) {
-      const toPreload = [lastPage + 1, lastPage + 2, lastPage + 3, firstPage - 1, firstPage - 2]
-        .filter(p => p >= 1 && p <= total);
-      toPreload.forEach(p => {
-        const img = new Image();
-        img.src = getUrl(p);
-      });
+      [lastPage + 1, lastPage + 2, lastPage + 3, firstPage - 1, firstPage - 2]
+        .filter(p => p >= 1 && p <= total)
+        .forEach(p => { const img = new Image(); img.src = getUrl(p); });
     }
 
     function stepPage(dir) {
@@ -1442,18 +1513,10 @@
       const pages = getSpreadPages();
       if (dir > 0) {
         const next = pages[pages.length - 1] + 1;
-        if (next <= total) {
-          state.pdfPage = next;
-          renderCurrentPages();
-          syncUrl();
-        }
+        if (next <= total) { state.pdfPage = next; renderCurrentPages(); syncUrl(); }
       } else {
         const prev = pages[0] - 1;
-        if (prev >= 1) {
-          state.pdfPage = prev;
-          renderCurrentPages();
-          syncUrl();
-        }
+        if (prev >= 1) { state.pdfPage = prev; renderCurrentPages(); syncUrl(); }
       }
     }
 
@@ -1461,8 +1524,7 @@
       if (state.mode !== 'book') return;
       const val = parseInt(document.getElementById('pageInput').value, 10);
       if (isNaN(val)) return;
-      const targetPdf = clamp(val + state.currentBook.offset, 1, state.currentBook.totalPdfPages);
-      state.pdfPage = targetPdf;
+      state.pdfPage = clamp(val + state.currentBook.offset, 1, state.currentBook.totalPdfPages);
       renderCurrentPages();
       syncUrl();
     }
@@ -1474,27 +1536,14 @@
       renderCurrentPages();
     }
 
-    function setViewMode(m) {
-      state.viewMode = m;
-      updateViewModeButtons();
-      renderCurrentPages();
-    }
-
+    function setViewMode(m) { state.viewMode = m; updateViewModeButtons(); renderCurrentPages(); }
     function updateViewModeButtons() {
       document.getElementById('btnSpread').classList.toggle('active', state.viewMode === 'spread');
       document.getElementById('btnSingle').classList.toggle('active', state.viewMode === 'single');
     }
 
-    function changeZoom(delta) {
-      state.zoom = clamp(Math.round((state.zoom + delta) * 100) / 100, 0.75, 2.5);
-      applyZoom();
-    }
-
-    function resetZoom() {
-      state.zoom = 1;
-      applyZoom();
-    }
-
+    function changeZoom(delta) { state.zoom = clamp(Math.round((state.zoom + delta) * 100) / 100, 0.75, 2.5); applyZoom(); }
+    function resetZoom() { state.zoom = 1; applyZoom(); }
     function applyZoom() {
       const c = document.getElementById('pagesContainer');
       c.style.transform = `scale(${state.zoom})`;
@@ -1503,72 +1552,106 @@
     }
 
     function toggleFullscreen() {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      } else {
-        document.exitFullscreen().catch(() => {});
-      }
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+      else document.exitFullscreen().catch(() => {});
     }
 
     function toggleQuickDrawer(forceState) {
       const el = document.getElementById('quickDrawer');
       const next = typeof forceState === 'boolean' ? forceState : !el.classList.contains('open');
+      if (next && state.selectedProjectId) {
+        const sel = document.getElementById('qdProjectSelect');
+        if (sel) sel.value = state.selectedProjectId;
+        renderQuickDrawerList(state.selectedProjectId);
+      }
       el.classList.toggle('open', next);
     }
 
-    /* ================= ANOTADOR TÁCTIL EN PANTALLA ================= */
-    let isDrawing = false;
-    let ctx = null;
+    /* ================= ANOTADOR TÁCTIL CON RESALTADOR REAL (MULTIPLY + SIN APILADO) ================= */
+    let activeStroke = null;
+    let penCtx = null;
+    let hiCtx = null;
 
     function setupDrawingCanvas() {
-      const canvas = document.getElementById('drawCanvas');
-      ctx = canvas.getContext('2d');
+      const drawCanvas = document.getElementById('drawCanvas');
+      const hiCanvas = document.getElementById('highlightCanvas');
+      penCtx = drawCanvas.getContext('2d');
+      hiCtx = hiCanvas.getContext('2d');
 
       const getPos = (e) => {
-        const rect = canvas.getBoundingClientRect();
+        const rect = drawCanvas.getBoundingClientRect();
         return {
-          x: (e.clientX - rect.left) * (canvas.width / rect.width),
-          y: (e.clientY - rect.top) * (canvas.height / rect.height)
+          x: (e.clientX - rect.left) * (drawCanvas.width / rect.width),
+          y: (e.clientY - rect.top) * (drawCanvas.height / rect.height)
         };
       };
 
-      canvas.addEventListener('pointerdown', (e) => {
+      drawCanvas.addEventListener('pointerdown', (e) => {
         if (state.drawTool === 'none') return;
-        isDrawing = true;
-        canvas.setPointerCapture(e.pointerId);
-        const pos = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(pos.x, pos.y);
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        if (state.drawTool === 'highlight') {
-          ctx.strokeStyle = 'rgba(250, 204, 21, 0.38)';
-          ctx.lineWidth = 24;
-        } else {
-          ctx.strokeStyle = 'rgba(239, 68, 68, 0.92)';
-          ctx.lineWidth = 5;
-        }
+        drawCanvas.setPointerCapture(e.pointerId);
+        activeStroke = { type: state.drawTool, points: [getPos(e)] };
+        state.strokes.push(activeStroke);
+        redrawAllStrokes();
       });
 
-      canvas.addEventListener('pointermove', (e) => {
-        if (!isDrawing) return;
-        const pos = getPos(e);
-        ctx.lineTo(pos.x, pos.y);
-        ctx.stroke();
+      drawCanvas.addEventListener('pointermove', (e) => {
+        if (!activeStroke) return;
+        activeStroke.points.push(getPos(e));
+        redrawAllStrokes();
       });
 
-      const stop = () => { isDrawing = false; };
-      canvas.addEventListener('pointerup', stop);
-      canvas.addEventListener('pointercancel', stop);
+      const stop = () => { activeStroke = null; };
+      drawCanvas.addEventListener('pointerup', stop);
+      drawCanvas.addEventListener('pointercancel', stop);
       window.addEventListener('resize', resizeCanvasToContainer);
     }
 
+    function redrawAllStrokes() {
+      const drawCanvas = document.getElementById('drawCanvas');
+      const hiCanvas = document.getElementById('highlightCanvas');
+      if (!penCtx || !hiCtx) return;
+
+      penCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
+      hiCtx.clearRect(0, 0, hiCanvas.width, hiCanvas.height);
+
+      for (const stroke of state.strokes) {
+        if (!stroke.points.length) continue;
+        const targetCtx = stroke.type === 'highlight' ? hiCtx : penCtx;
+        targetCtx.beginPath();
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+        if (stroke.type === 'highlight') {
+          // Color sólido en la capa multiply: CSS controla opacidad uniforme (0.34) sin apilarse nunca
+          targetCtx.strokeStyle = '#fde047';
+          targetCtx.lineWidth = 28;
+        } else {
+          targetCtx.strokeStyle = 'rgba(239, 68, 68, 0.92)';
+          targetCtx.lineWidth = 5;
+        }
+        targetCtx.moveTo(stroke.points[0].x, stroke.points[0].y);
+        if (stroke.points.length === 1) {
+          targetCtx.lineTo(stroke.points[0].x + 0.1, stroke.points[0].y + 0.1);
+        } else {
+          for (let i = 1; i < stroke.points.length; i++) {
+            targetCtx.lineTo(stroke.points[i].x, stroke.points[i].y);
+          }
+        }
+        targetCtx.stroke();
+      }
+    }
+
     function resizeCanvasToContainer() {
-      const canvas = document.getElementById('drawCanvas');
+      const drawCanvas = document.getElementById('drawCanvas');
+      const hiCanvas = document.getElementById('highlightCanvas');
       const c = document.getElementById('pagesContainer');
-      if (!canvas || !c) return;
-      canvas.width = c.offsetWidth || 1200;
-      canvas.height = c.offsetHeight || 800;
+      if (!drawCanvas || !hiCanvas || !c) return;
+      const w = c.offsetWidth || 1200;
+      const h = c.offsetHeight || 800;
+      drawCanvas.width = w;
+      drawCanvas.height = h;
+      hiCanvas.width = w;
+      hiCanvas.height = h;
+      redrawAllStrokes();
     }
 
     function setDrawTool(tool) {
@@ -1580,9 +1663,17 @@
       document.getElementById('btnToolPen').classList.toggle('active', tool === 'pen');
     }
 
+    function undoLastStroke() {
+      if (state.strokes.length > 0) {
+        state.strokes.pop();
+        redrawAllStrokes();
+      }
+    }
+
     function clearCanvas() {
-      const canvas = document.getElementById('drawCanvas');
-      if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+      state.strokes = [];
+      activeStroke = null;
+      redrawAllStrokes();
     }
 
     /* ================= TECLADO, SWIPE Y DEEP LINKS ================= */
@@ -1608,9 +1699,7 @@
         if (state.drawTool !== 'none' || state.zoom > 1 || !startX) return;
         const dx = e.changedTouches[0].clientX - startX;
         startX = 0;
-        if (Math.abs(dx) > 70) {
-          stepPage(dx < 0 ? 1 : -1);
-        }
+        if (Math.abs(dx) > 70) stepPage(dx < 0 ? 1 : -1);
       }, { passive: true });
     }
 
@@ -1621,10 +1710,12 @@
         const bp = Math.max(1, state.pdfPage - state.currentBook.offset);
         params.set('pag', state.pdfPage === 1 ? 'portada' : String(bp));
         if (state.plannedContext) {
+          params.set('proyecto', state.plannedContext.projectId || state.selectedProjectId || '');
           params.set('sesion', state.plannedContext.sesion);
           params.set('fin', String(state.plannedContext.endPage));
         }
       } else if (state.mode === 'imprimible' && state.currentImpr) {
+        if (state.selectedProjectId) params.set('proyecto', state.selectedProjectId);
         params.set('imprimible', state.currentImpr.id);
       }
       history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
@@ -1635,9 +1726,23 @@
       const libro = params.get('libro');
       const impr = params.get('imprimible');
       const tab = params.get('tab');
+      const proyecto = params.get('proyecto');
+      const vista = params.get('vista');
 
-      if (tab === 'libros' || tab === 'imprimibles' || tab === 'proyecto') {
-        switchTab(tab);
+      // Determinar proyecto objetivo si viene por parámetro (o el más reciente si se pide ?tab=proyecto)
+      const targetProjId = (proyecto && state.proyectosMap[proyecto])
+        ? proyecto
+        : (state.proyectos[0] ? state.proyectos[0].id : null);
+
+      if (proyecto && state.proyectosMap[proyecto]) {
+        selectProject(proyecto, vista === 'imprimibles' || tab === 'imprimibles' ? 'imprimibles' : 'paginas');
+      } else if (tab === 'proyecto' && targetProjId) {
+        selectProject(targetProjId, 'paginas');
+      } else if (tab === 'imprimibles' && targetProjId) {
+        selectProject(targetProjId, 'imprimibles');
+      } else {
+        // Por defecto siempre abrir en Todos los Libros SEP (7)
+        showBooksView();
       }
 
       if (libro && state.booksMap[libro]) {
@@ -1648,11 +1753,10 @@
         const sesion = params.get('sesion');
         let ctx = null;
         if (sesion) {
-          // Intentar encontrar el tema completo en el catálogo
-          const match = (state.activeProject?.selecciones || []).find(
-            s => s.bookId === libro && s.startPage === pag
-          );
+          const proj = state.proyectosMap[targetProjId];
+          const match = (proj?.selecciones || []).find(s => s.bookId === libro && s.startPage === pag);
           ctx = {
+            projectId: targetProjId,
             sesion,
             startPage: pag,
             endPage: isNaN(fin) ? (match ? match.endPage : pag) : fin,
@@ -1663,9 +1767,9 @@
         return;
       }
 
-      if (impr && state.activeProject) {
-        const idx = (state.activeProject.imprimibles || []).findIndex(i => i.id === impr);
-        if (idx >= 0) openImprimible(idx);
+      if (impr && targetProjId && state.proyectosMap[targetProjId]) {
+        const idx = (state.proyectosMap[targetProjId].imprimibles || []).findIndex(i => i.id === impr);
+        if (idx >= 0) openImprimible(targetProjId, idx);
       }
     }
 
