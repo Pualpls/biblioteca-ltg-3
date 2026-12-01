@@ -7,7 +7,7 @@
       "mes": "Diciembre 2026",
       "icono": "🪅",
       "color": "#f59e0b",
-      "resumen": "Páginas oficiales preseleccionadas por sesión + hojas imprimibles proyectables del salón.",
+      "resumen": "Páginas oficiales de Libros SEP, hojas imprimibles y otros recursos proyectables de apoyo docente por sesión.",
       "selecciones": [
         {
           "sesion": "Sesión 2 · PP1 (Mar 01 Dic)",
@@ -297,6 +297,126 @@
           "campo": "LEE · Fluidez",
           "pages": [
             "imprimibles/proyecto-4/cancionero-posada_p1.webp"
+          ]
+        }
+      ],
+      "otrosRecursos": [
+        {
+          "id": "or-01-pregunta-productos",
+          "title": "Pregunta Generadora y 3 Productos del Mes",
+          "sesion": "Sesión 1 · Lun 30 Nov",
+          "campo": "Lanzamiento",
+          "pages": [
+            "otros-recursos/proyecto-4/01_pregunta_y_productos.webp"
+          ]
+        },
+        {
+          "id": "or-02-codigo-um-miles",
+          "title": "Código de Colores UM-C-D-U y Serie de Miles",
+          "sesion": "Reto Matemático 1 · Lun 30 Nov",
+          "campo": "Pensamiento Matemático",
+          "pages": [
+            "otros-recursos/proyecto-4/02_codigo_um_miles.webp"
+          ]
+        },
+        {
+          "id": "or-03-engrudo-revuelto",
+          "title": "Pasos Revueltos del Engrudo + Verbos y Conectores",
+          "sesion": "Sesión 2 (PP1) · Mar 01 Dic",
+          "campo": "Lenguajes · PP1",
+          "pages": [
+            "otros-recursos/proyecto-4/03_engrudo_pasos_revueltos_p1.webp",
+            "otros-recursos/proyecto-4/03_verbos_conectores_p2.webp"
+          ]
+        },
+        {
+          "id": "or-04-lista-sin-comas",
+          "title": "Lista Sin Puntuación vs. Modelo con Dos Puntos y Comas",
+          "sesion": "Sesión 3 (PP1) · Mié 02 Dic",
+          "campo": "Lenguajes · PP1",
+          "pages": [
+            "otros-recursos/proyecto-4/04_lista_sin_comas_instructivo.webp"
+          ]
+        },
+        {
+          "id": "or-05-ahorro-4cifras",
+          "title": "Situaciones de Ahorro Familiar (4 Cifras: Jarol, Naomi y Alexander)",
+          "sesion": "Reto Matemático 2 · Mié 02 Dic",
+          "campo": "Pensamiento Matemático",
+          "pages": [
+            "otros-recursos/proyecto-4/05_ahorro_familiar_4cifras.webp"
+          ]
+        },
+        {
+          "id": "or-06-coma-pinata",
+          "title": "Lista de Piñata Sin Comas vs. Enumeración Correcta",
+          "sesion": "LEE Sesión 2 · Mié 02 Dic",
+          "campo": "LEE · Convenciones",
+          "pages": [
+            "otros-recursos/proyecto-4/06_coma_enumeraciones_pinata.webp"
+          ]
+        },
+        {
+          "id": "or-07-paquetes-descomposicion",
+          "title": "Etiquetas Paquete A ($2,480) vs. Paquete B ($2,840) y Descomposición",
+          "sesion": "Reto Matemático 3 · Jue 03 Dic",
+          "campo": "Pensamiento Matemático",
+          "pages": [
+            "otros-recursos/proyecto-4/07_paquetes_y_descomposicion.webp"
+          ]
+        },
+        {
+          "id": "or-08-calculo-mental",
+          "title": "8 Desafíos de Cálculo Mental (+100, -100, +1,000, -1,000)",
+          "sesion": "Reto Matemático 4 · Lun 07 Dic",
+          "campo": "Pensamiento Matemático",
+          "pages": [
+            "otros-recursos/proyecto-4/08_desafios_calculo_mental.webp"
+          ]
+        },
+        {
+          "id": "or-09-verbos-infinitivo",
+          "title": "Verbos Recortar · Medir · Dividir y Tabla -ar / -er / -ir",
+          "sesion": "LEE Sesión 4 · Mar 08 Dic",
+          "campo": "LEE · Convenciones",
+          "pages": [
+            "otros-recursos/proyecto-4/09_verbos_infinitivo_tabla.webp"
+          ]
+        },
+        {
+          "id": "or-10-comisiones-posada",
+          "title": "Cuadro Grupal de Comisiones de 3° \"A\" y Reglas de Seguridad",
+          "sesion": "Sesión 8 (PP3) · Mié 09 Dic",
+          "campo": "Ética · Posada",
+          "pages": [
+            "otros-recursos/proyecto-4/10_comisiones_y_seguridad.webp"
+          ]
+        },
+        {
+          "id": "or-11-modelado-suma",
+          "title": "Modelado Paso a Paso de Suma (1,465 + 1,285 = 2,750)",
+          "sesion": "Reto Matemático 5 · Mié 09 Dic",
+          "campo": "Pensamiento Matemático",
+          "pages": [
+            "otros-recursos/proyecto-4/11_modelado_suma_agrupamiento.webp"
+          ]
+        },
+        {
+          "id": "or-12-resta-inversa",
+          "title": "Resta con Transformación (1,542 - 368) y Comprobación Inversa",
+          "sesion": "Reto Matemático 7 · Lun 14 Dic",
+          "campo": "Pensamiento Matemático",
+          "pages": [
+            "otros-recursos/proyecto-4/12_resta_transformacion_inversa.webp"
+          ]
+        },
+        {
+          "id": "or-13-versos-pinata",
+          "title": "Versos Tradicionales de Piñata para Lectura Coral y Rimas",
+          "sesion": "LEE Sesión 6 · Mar 15 Dic",
+          "campo": "LEE · Fluidez",
+          "pages": [
+            "otros-recursos/proyecto-4/13_versos_pinata_coral.webp"
           ]
         }
       ]

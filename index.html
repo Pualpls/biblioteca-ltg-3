@@ -468,6 +468,12 @@
       flex-shrink: 0;
       border: 1px solid rgba(148, 163, 184, 0.3);
     }
+    .impr-thumb.wide {
+      width: 132px;
+      height: 76px;
+      align-self: center;
+      object-fit: cover;
+    }
     .impr-info { display: flex; flex-direction: column; gap: 5px; justify-content: center; }
     .impr-title { font-size: 0.96rem; font-weight: 800; color: #ffffff; line-height: 1.25; }
     .impr-meta { font-size: 0.8rem; color: #fde68a; font-weight: 600; }
@@ -996,7 +1002,7 @@
             <span id="projectsArrow">▾</span>
           </button>
           <div class="dropdown-panel" id="projectsDropdownPanel" role="menu">
-            <div class="dropdown-header">📁 Elegir Proyecto para ver páginas e imprimibles</div>
+            <div class="dropdown-header">📁 Elegir Proyecto (LTG SEP, imprimibles y otros recursos)</div>
             <div id="projectsDropdownList"></div>
           </div>
         </div>
@@ -1034,6 +1040,9 @@
           <button type="button" class="subtab-btn" id="subtabImprimibles" onclick="switchProjectSubtab('imprimibles')">
             📄 Imprimibles Proyectables
           </button>
+          <button type="button" class="subtab-btn" id="subtabOtros" onclick="switchProjectSubtab('otros')">
+            🖼️ Otros Recursos
+          </button>
         </div>
       </div>
 
@@ -1044,6 +1053,10 @@
 
       <div id="projImprimiblesWrap" style="display:none;">
         <div class="impr-grid" id="imprGrid"></div>
+      </div>
+
+      <div id="projOtrosWrap" style="display:none;">
+        <div class="impr-grid" id="otrosGrid"></div>
       </div>
     </section>
   </div>
@@ -1171,10 +1184,10 @@
       proyectos: [],
       proyectosMap: {},
       selectedProjectId: null,
-      projectSubtab: 'paginas', // 'paginas' | 'imprimibles'
+      projectSubtab: 'paginas', // 'paginas' | 'imprimibles' | 'otros'
       activeBlockFilter: 'Todos',
       // Reader state
-      mode: 'book',
+      mode: 'book', // 'book' | 'imprimible' | 'recurso'
       currentBook: null,
       currentImpr: null,
       pdfPage: 1,
@@ -1393,7 +1406,8 @@
         for (let p = startPdf; p <= endPdf; p++) urls.push(bookPageUrl(book, p));
       });
       (proj.imprimibles || []).forEach(imp => imp.pages.forEach(u => urls.push(u)));
-      cacheUrlList(urls, `Proyecto ${proj.numero} (Páginas LTG + Imprimibles)`);
+      (proj.otrosRecursos || []).forEach(rec => rec.pages.forEach(u => urls.push(u)));
+      cacheUrlList(urls, `Proyecto ${proj.numero} (LTG + Imprimibles + Otros Recursos)`);
     }
 
     /* ================= HOME NAVIGATION ================= */
@@ -1446,8 +1460,10 @@
       state.projectSubtab = subtab;
       document.getElementById('subtabPaginas').classList.toggle('active', subtab === 'paginas');
       document.getElementById('subtabImprimibles').classList.toggle('active', subtab === 'imprimibles');
+      document.getElementById('subtabOtros').classList.toggle('active', subtab === 'otros');
       document.getElementById('projPaginasWrap').style.display = subtab === 'paginas' ? 'block' : 'none';
       document.getElementById('projImprimiblesWrap').style.display = subtab === 'imprimibles' ? 'block' : 'none';
+      document.getElementById('projOtrosWrap').style.display = subtab === 'otros' ? 'block' : 'none';
     }
 
     /* ================= HOME RENDERING ================= */
@@ -1457,12 +1473,15 @@
         const isSel = p.id === state.selectedProjectId && document.getElementById('panelProyecto').classList.contains('active');
         const nPags = (p.selecciones || []).length;
         const nImp = (p.imprimibles || []).length;
+        const nOtros = (p.otrosRecursos || []).length;
+        const extras = [`${nPags} lecturas SEP`, `${nImp} imprimibles`];
+        if (nOtros > 0) extras.push(`${nOtros} otros recursos`);
         return `
           <button type="button" class="proj-option ${isSel ? 'selected' : ''}" onclick="selectProject('${p.id}', 'paginas')">
             <span class="proj-option-icon">${p.icono || '📁'}</span>
             <div>
               <div class="proj-option-title">Proyecto ${p.numero} · ${p.mes}</div>
-              <div class="proj-option-sub">${p.nombre.replace(/^Proyecto \d+:\s*/i, '')} (${nPags} lecturas SEP · ${nImp} imprimibles)</div>
+              <div class="proj-option-sub">${p.nombre.replace(/^Proyecto \d+:\s*/i, '')} (${extras.join(' · ')})</div>
             </div>
           </button>
         `;
@@ -1544,6 +1563,19 @@
           </div>
         </div>
       `).join('');
+
+      const otros = proj.otrosRecursos || [];
+      document.getElementById('subtabOtros').style.display = otros.length > 0 ? 'inline-block' : 'none';
+      document.getElementById('otrosGrid').innerHTML = otros.map((rec, idx) => `
+        <div class="impr-card" onclick="openOtroRecurso('${proj.id}', ${idx})">
+          <img class="impr-thumb wide" src="${rec.pages[0]}" alt="${rec.title}" loading="lazy">
+          <div class="impr-info">
+            <div class="impr-meta">${rec.sesion}</div>
+            <div class="impr-title">${rec.title}</div>
+            <div class="impr-pages">${rec.campo} · ${rec.pages.length} ${rec.pages.length === 1 ? 'lámina' : 'láminas'}</div>
+          </div>
+        </div>
+      `).join('');
     }
 
     function setBlockFilter(b) {
@@ -1572,7 +1604,8 @@
       const list = document.getElementById('quickDrawerList');
       if (!proj) { list.innerHTML = ''; return; }
       const sels = proj.selecciones || [];
-      list.innerHTML = sels.map((s, idx) => {
+      const otros = proj.otrosRecursos || [];
+      let html = sels.map((s, idx) => {
         const range = s.startPage === s.endPage ? `Pág. ${s.startPage}` : `Págs. ${s.startPage}–${s.endPage}`;
         return `
           <button type="button" class="qd-item" onclick="openSelection('${proj.id}', ${idx}); toggleQuickDrawer(false);">
@@ -1582,6 +1615,16 @@
           </button>
         `;
       }).join('');
+      if (otros.length > 0) {
+        html += `<div style="font-size:0.74rem;font-weight:800;color:#7dd3fc;text-transform:uppercase;letter-spacing:0.05em;padding:8px 4px 2px;">🖼️ Otros Recursos Proyectables (${otros.length})</div>`;
+        html += otros.map((rec, idx) => `
+          <button type="button" class="qd-item" onclick="openOtroRecurso('${proj.id}', ${idx}); toggleQuickDrawer(false);">
+            <div class="q-s">${rec.sesion} · ${rec.campo}</div>
+            <div class="q-b">🖼️ ${rec.title}</div>
+          </button>
+        `).join('');
+      }
+      list.innerHTML = html;
     }
 
     /* ================= READER LOGIC ================= */
@@ -1613,6 +1656,7 @@
         : clamp(pageNum + book.offset, 1, book.totalPdfPages);
       state.pdfPage = targetPdf;
       state.zoom = 1;
+      state.viewMode = window.innerWidth >= 900 ? 'spread' : 'single';
 
       document.getElementById('pageJumpWrap').style.display = 'inline-flex';
       document.getElementById('btnSpread').style.display = 'inline-flex';
@@ -1640,6 +1684,7 @@
       state.plannedContext = null;
       state.pdfPage = 1;
       state.zoom = 1;
+      state.viewMode = window.innerWidth >= 900 ? 'spread' : 'single';
 
       document.getElementById('pageJumpWrap').style.display = 'none';
       document.getElementById('btnSpread').style.display = imp.pages.length > 1 ? 'inline-flex' : 'none';
@@ -1647,6 +1692,34 @@
       document.getElementById('readerTitle').textContent = imp.title;
       document.getElementById('pageSlider').min = 1;
       document.getElementById('pageSlider').max = imp.pages.length;
+
+      hideSessionRibbon();
+      openReaderOverlay();
+      renderCurrentPages();
+      syncUrl();
+    }
+
+    function openOtroRecurso(projectId, idx) {
+      const proj = state.proyectosMap[projectId];
+      if (!proj) return;
+      const rec = (proj.otrosRecursos || [])[idx];
+      if (!rec) return;
+      state.selectedProjectId = projectId;
+      state.mode = 'recurso';
+      state.currentImpr = rec;
+      state.currentBook = null;
+      state.plannedContext = null;
+      state.pdfPage = 1;
+      state.zoom = 1;
+      // Láminas panorámicas 16:9 siempre inician en vista 1 página a pantalla completa
+      state.viewMode = 'single';
+
+      document.getElementById('pageJumpWrap').style.display = 'none';
+      document.getElementById('btnSpread').style.display = rec.pages.length > 1 ? 'inline-flex' : 'none';
+      document.getElementById('btnSingle').style.display = rec.pages.length > 1 ? 'inline-flex' : 'none';
+      document.getElementById('readerTitle').textContent = rec.title;
+      document.getElementById('pageSlider').min = 1;
+      document.getElementById('pageSlider').max = rec.pages.length;
 
       hideSessionRibbon();
       openReaderOverlay();
@@ -1699,7 +1772,7 @@
     }
 
     function getSpreadPages() {
-      if (state.mode === 'imprimible') {
+      if (state.mode === 'imprimible' || state.mode === 'recurso') {
         const total = state.currentImpr.pages.length;
         if (state.viewMode === 'single' || total === 1) return [state.pdfPage];
         const left = state.pdfPage % 2 === 1 ? state.pdfPage : state.pdfPage - 1;
@@ -1728,6 +1801,7 @@
 
     function formatBookPageLabel(pdfIdx) {
       if (state.mode === 'imprimible') return `Hoja ${pdfIdx} de ${state.currentImpr.pages.length}`;
+      if (state.mode === 'recurso') return `Lámina ${pdfIdx} de ${state.currentImpr.pages.length}`;
       if (pdfIdx === 1) return 'Portada';
       const bp = pdfIdx - state.currentBook.offset;
       if (bp < 1) return `Preliminar (PDF ${pdfIdx})`;
@@ -1740,6 +1814,9 @@
       }
       if (state.mode === 'imprimible' && state.currentImpr) {
         return `impr:${state.currentImpr.id}:${state.viewMode}:${pages.join('-')}`;
+      }
+      if (state.mode === 'recurso' && state.currentImpr) {
+        return `rec:${state.currentImpr.id}:${state.viewMode}:${pages.join('-')}`;
       }
       return null;
     }
@@ -1830,7 +1907,10 @@
         ? formatBookPageLabel(pages[0])
         : `${formatBookPageLabel(pages[0])} – ${formatBookPageLabel(pages[1])}`;
       document.getElementById('readerSub').textContent = labelText;
-      document.getElementById('footerRightInfo').textContent = `${labelText} / ${state.mode === 'book' ? 'Pág. ' + state.currentBook.maxBookPage : total + ' hojas'}`;
+      const totalSuffix = state.mode === 'book'
+        ? 'Pág. ' + state.currentBook.maxBookPage
+        : (state.mode === 'recurso' ? `${total} ${total === 1 ? 'lámina' : 'láminas'}` : `${total} hojas`);
+      document.getElementById('footerRightInfo').textContent = `${labelText} / ${totalSuffix}`;
       document.getElementById('footerLeftInfo').textContent = state.mode === 'book' ? state.currentBook.subtitle : state.currentImpr.sesion;
 
       if (state.mode === 'book') {
@@ -2372,6 +2452,9 @@
       } else if (state.mode === 'imprimible' && state.currentImpr) {
         if (state.selectedProjectId) params.set('proyecto', state.selectedProjectId);
         params.set('imprimible', state.currentImpr.id);
+      } else if (state.mode === 'recurso' && state.currentImpr) {
+        if (state.selectedProjectId) params.set('proyecto', state.selectedProjectId);
+        params.set('recurso', state.currentImpr.id);
       }
       history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
     }
@@ -2380,6 +2463,7 @@
       const params = new URLSearchParams(window.location.search);
       const libro = params.get('libro');
       const impr = params.get('imprimible');
+      const rec = params.get('recurso');
       const tab = params.get('tab');
       const proyecto = params.get('proyecto');
       const vista = params.get('vista');
@@ -2390,11 +2474,16 @@
         : (state.proyectos[0] ? state.proyectos[0].id : null);
 
       if (proyecto && state.proyectosMap[proyecto]) {
-        selectProject(proyecto, vista === 'imprimibles' || tab === 'imprimibles' ? 'imprimibles' : 'paginas');
+        const sub = (vista === 'otros' || tab === 'otros')
+          ? 'otros'
+          : ((vista === 'imprimibles' || tab === 'imprimibles') ? 'imprimibles' : 'paginas');
+        selectProject(proyecto, sub);
       } else if (tab === 'proyecto' && targetProjId) {
         selectProject(targetProjId, 'paginas');
       } else if (tab === 'imprimibles' && targetProjId) {
         selectProject(targetProjId, 'imprimibles');
+      } else if (tab === 'otros' && targetProjId) {
+        selectProject(targetProjId, 'otros');
       } else {
         // Por defecto siempre abrir en Todos los Libros SEP (7)
         showBooksView();
@@ -2425,6 +2514,12 @@
       if (impr && targetProjId && state.proyectosMap[targetProjId]) {
         const idx = (state.proyectosMap[targetProjId].imprimibles || []).findIndex(i => i.id === impr);
         if (idx >= 0) openImprimible(targetProjId, idx);
+        return;
+      }
+
+      if (rec && targetProjId && state.proyectosMap[targetProjId]) {
+        const idx = (state.proyectosMap[targetProjId].otrosRecursos || []).findIndex(r => r.id === rec);
+        if (idx >= 0) openOtroRecurso(targetProjId, idx);
       }
     }
 

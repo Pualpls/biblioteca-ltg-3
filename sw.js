@@ -1,4 +1,4 @@
-const SHELL_CACHE = 'ltg-shell-v5';
+const SHELL_CACHE = 'ltg-shell-v6';
 const PAGES_CACHE = 'ltg-pages-v1';
 
 const SHELL_ASSETS = [
@@ -34,8 +34,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Páginas WebP de libros e imprimibles: Cache-First permanente (velocidad instantánea)
-  if (url.pathname.includes('/books/') || url.pathname.includes('/imprimibles/')) {
+  // Páginas WebP de libros, imprimibles y otros recursos: Cache-First permanente (velocidad instantánea)
+  if (url.pathname.includes('/books/') || url.pathname.includes('/imprimibles/') || url.pathname.includes('/otros-recursos/')) {
     event.respondWith(
       caches.open(PAGES_CACHE).then(async (cache) => {
         const cached = await cache.match(req);
