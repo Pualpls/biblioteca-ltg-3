@@ -1,0 +1,18 @@
+{
+  "name": "Biblioteca LTG 3° · Aula Interactiva",
+  "short_name": "Biblioteca 3°",
+  "description": "Libros de Texto Gratuitos de 3° Grado (SEP) e Imprimibles del Aula con caché offline para pantalla interactiva.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "lang": "es-MX",
+  "icons": [
+    {
+      "src": "favicon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

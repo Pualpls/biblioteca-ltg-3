@@ -1,0 +1,305 @@
+{
+  "proyectos": [
+    {
+      "id": "proyecto-4",
+      "numero": 4,
+      "nombre": "Proyecto 4: Instructivos, juguetes reciclados y piñatas",
+      "mes": "Diciembre 2026",
+      "icono": "🪅",
+      "color": "#f59e0b",
+      "resumen": "Páginas oficiales preseleccionadas por sesión + hojas imprimibles proyectables del salón.",
+      "selecciones": [
+        {
+          "sesion": "Sesión 2 · PP1 (Mar 01 Dic)",
+          "bloque": "PP1 · Instructivos",
+          "bookId": "nuestros-saberes",
+          "bookTitle": "Nuestros saberes",
+          "startPage": 30,
+          "endPage": 35,
+          "tema": "Textos instructivos, tipos (Un gato de papel, Títere de calcetín, Lotería mexicana), verbos imperativo/infinitivo y Maraquitas"
+        },
+        {
+          "sesion": "Sesión 3 · PP1 (Mié 02 Dic)",
+          "bloque": "PP1 · Instructivos",
+          "bookId": "nuestros-saberes",
+          "bookTitle": "Nuestros saberes",
+          "startPage": 33,
+          "endPage": 35,
+          "tema": "Importancia de los signos de puntuación y modelo gráfico Maraquitas"
+        },
+        {
+          "sesion": "LEE Sesión 2 (Mié 02 Dic)",
+          "bloque": "LEE · Convenciones",
+          "bookId": "nuestros-saberes",
+          "bookTitle": "Nuestros saberes",
+          "startPage": 20,
+          "endPage": 21,
+          "tema": "Uso de la coma en enumeraciones (y pág. 29: El punto y aparte)"
+        },
+        {
+          "sesion": "Sesión 4 · PP2 (Jue 03 Dic)",
+          "bloque": "PP2 · Juguetes y Regla",
+          "bookId": "nuestros-saberes",
+          "bookTitle": "Nuestros saberes",
+          "startPage": 109,
+          "endPage": 109,
+          "tema": "Longitud: largo, altura, regla graduada y flexómetro"
+        },
+        {
+          "sesion": "Sesión 4 · PP2 (Jue 03 Dic)",
+          "bloque": "PP2 · Juguetes y Regla",
+          "bookId": "proyectos-escolares",
+          "bookTitle": "Proyectos Escolares",
+          "startPage": 150,
+          "endPage": 151,
+          "tema": "Infografía de la regla graduada en cm y mm (Construyamos un carro para la escuela)"
+        },
+        {
+          "sesion": "PM Reto 3 (Jue 03 Dic)",
+          "bloque": "Pensamiento Matemático",
+          "bookId": "nuestros-saberes",
+          "bookTitle": "Nuestros saberes",
+          "startPage": 155,
+          "endPage": 156,
+          "tema": "Conteo y Relación de orden: Unidad de millar, Centena, Decena y Unidad"
+        },
+        {
+          "sesion": "Fecha Cívica (Jue 03 Dic)",
+          "bloque": "Inclusión y Discapacidad",
+          "bookId": "nuestros-saberes",
+          "bookTitle": "Nuestros saberes",
+          "startPage": 204,
+          "endPage": 205,
+          "tema": "Inclusión (y págs. 64-67: Tableros de comunicación)"
+        },
+        {
+          "sesion": "Fecha Cívica (Jue 03 Dic)",
+          "bloque": "Inclusión y Discapacidad",
+          "bookId": "multiples-lenguajes",
+          "bookTitle": "Múltiples Lenguajes",
+          "startPage": 172,
+          "endPage": 175,
+          "tema": "Diferentes, pero con actitud (inclusión en la escuela)"
+        },
+        {
+          "sesion": "Sesión 5 · PP2 (Vie 04 Dic)",
+          "bloque": "PP2 · Descripción Cronológica",
+          "bookId": "nuestros-saberes",
+          "bookTitle": "Nuestros saberes",
+          "startPage": 16,
+          "endPage": 21,
+          "tema": "Descripción de hechos, Textos en orden cronológico y Uso de la coma"
+        },
+        {
+          "sesion": "Sesión 5 · PP2 (Vie 04 Dic)",
+          "bloque": "PP2 · Papel Reciclado",
+          "bookId": "multiples-lenguajes",
+          "bookTitle": "Múltiples Lenguajes",
+          "startPage": 18,
+          "endPage": 21,
+          "tema": "¿Hacemos papel reciclado en casa?"
+        },
+        {
+          "sesion": "Sesión 6 · PP3 (Lun 07 Dic)",
+          "bloque": "PP3 · Metro y Acuerdos",
+          "bookId": "nuestros-saberes",
+          "bookTitle": "Nuestros saberes",
+          "startPage": 130,
+          "endPage": 130,
+          "tema": "Longitud (metro, centímetro, cinta métrica) y Masa (kilogramo, gramo)"
+        },
+        {
+          "sesion": "Sesión 6 · PP3 (Lun 07 Dic)",
+          "bloque": "PP3 · Metro y Acuerdos",
+          "bookId": "nuestros-saberes",
+          "bookTitle": "Nuestros saberes",
+          "startPage": 202,
+          "endPage": 203,
+          "tema": "Colaboración (y pág. 212: Formas de organización)"
+        },
+        {
+          "sesion": "LEE Sesión 4 (Mar 08 Dic)",
+          "bloque": "LEE · Verbos",
+          "bookId": "nuestros-saberes",
+          "bookTitle": "Nuestros saberes",
+          "startPage": 32,
+          "endPage": 33,
+          "tema": "Uso de los verbos en instructivos (imperativo e infinitivo -ar, -er, -ir)"
+        },
+        {
+          "sesion": "Sesión 8 · PP3 (Mié 09 Dic)",
+          "bloque": "PP3 · Masa y Balanza",
+          "bookId": "nuestros-saberes",
+          "bookTitle": "Nuestros saberes",
+          "startPage": 129,
+          "endPage": 130,
+          "tema": "Propiedades extensivas de los materiales y Masa (kg, g y balanza)"
+        },
+        {
+          "sesion": "Sesión 8 · PP3 (Mié 09 Dic)",
+          "bloque": "PP3 · Masa y Balanza",
+          "bookId": "multiples-lenguajes",
+          "bookTitle": "Múltiples Lenguajes",
+          "startPage": 37,
+          "endPage": 37,
+          "tema": "Reto visual: Balanza de platillos en equilibrio con kilogramos"
+        },
+        {
+          "sesion": "Sesión 8 · PP3 (Mié 09 Dic)",
+          "bloque": "PP3 · Organización Comunitaria",
+          "bookId": "proyectos-comunitarios",
+          "bookTitle": "Proyectos Comunitarios",
+          "startPage": 208,
+          "endPage": 217,
+          "tema": "La asamblea escolar (organización participativa)"
+        },
+        {
+          "sesion": "Sesión 8 · PP3 (Mié 09 Dic)",
+          "bloque": "PP3 · Organización Comunitaria",
+          "bookId": "proyectos-comunitarios",
+          "bookTitle": "Proyectos Comunitarios",
+          "startPage": 246,
+          "endPage": 259,
+          "tema": "Participamos por el bienestar (organización y colaboración comunitaria)"
+        },
+        {
+          "sesion": "PM Reto 5 (Mié 09 Dic)",
+          "bloque": "Pensamiento Matemático",
+          "bookId": "proyectos-comunitarios",
+          "bookTitle": "Proyectos Comunitarios",
+          "startPage": 109,
+          "endPage": 109,
+          "tema": "Cálculo de compras y gastos (proyecto ¡Ganar, ganar!)"
+        }
+      ],
+      "imprimibles": [
+        {
+          "id": "baraja-situaciones",
+          "title": "Baraja de Situaciones (10 casos)",
+          "sesion": "Sesión 1 · Lun 30 Nov",
+          "campo": "Lanzamiento",
+          "pages": [
+            "imprimibles/proyecto-4/baraja-situaciones_p1.webp",
+            "imprimibles/proyecto-4/baraja-situaciones_p2.webp"
+          ]
+        },
+        {
+          "id": "tablero-posicional",
+          "title": "Tablero Posicional UM-C-D-U y Precios",
+          "sesion": "Retos Matemáticos 1 y 3 · Lun 30 Nov y Jue 03 Dic",
+          "campo": "Pensamiento Matemático",
+          "pages": [
+            "imprimibles/proyecto-4/tablero-posicional_p1.webp",
+            "imprimibles/proyecto-4/tablero-posicional_p2.webp"
+          ]
+        },
+        {
+          "id": "instructivos-plantilla",
+          "title": "Instructivos Desordenados y Plantilla",
+          "sesion": "Sesiones 2 y 3 (PP1) · Mar 01 y Mié 02 Dic",
+          "campo": "Lenguajes · PP1",
+          "pages": [
+            "imprimibles/proyecto-4/instructivos-plantilla_p1.webp",
+            "imprimibles/proyecto-4/instructivos-plantilla_p2.webp"
+          ]
+        },
+        {
+          "id": "lectura-sesion1",
+          "title": "Lectura 1: El taller de juguetes de papel y madera",
+          "sesion": "LEE Sesión 1 · Mar 01 Dic",
+          "campo": "LEE · Comprensión",
+          "pages": [
+            "imprimibles/proyecto-4/lectura-sesion1_p1.webp",
+            "imprimibles/proyecto-4/lectura-sesion1_p2.webp",
+            "imprimibles/proyecto-4/lectura-sesion1_p3.webp",
+            "imprimibles/proyecto-4/lectura-sesion1_p4.webp",
+            "imprimibles/proyecto-4/lectura-sesion1_p5.webp"
+          ]
+        },
+        {
+          "id": "listas-verbos-lee",
+          "title": "Listas de Materiales (Comas) y Banco de Verbos",
+          "sesion": "LEE Sesiones 2 y 4 · Mié 02 y Mar 08 Dic",
+          "campo": "LEE · Convenciones",
+          "pages": [
+            "imprimibles/proyecto-4/listas-verbos-lee_p1.webp",
+            "imprimibles/proyecto-4/listas-verbos-lee_p2.webp"
+          ]
+        },
+        {
+          "id": "esquema-papiroflexia",
+          "title": "Esquema de Papiroflexia y Medición en cm",
+          "sesion": "Sesión 4 (PP2) · Jue 03 Dic",
+          "campo": "Saberes · PP2",
+          "pages": [
+            "imprimibles/proyecto-4/esquema-papiroflexia_p1.webp"
+          ]
+        },
+        {
+          "id": "inclusion-discapacidad",
+          "title": "Situaciones Escolares de Inclusión y Discapacidad",
+          "sesion": "Fecha Cívica · Jue 03 Dic",
+          "campo": "Ética · Inclusión",
+          "pages": [
+            "imprimibles/proyecto-4/inclusion-discapacidad_p1.webp"
+          ]
+        },
+        {
+          "id": "lectura-sesion3",
+          "title": "Lectura 3: La historia de la piñata de siete picos",
+          "sesion": "LEE Sesión 3 · Jue 03 / Vie 04 Dic",
+          "campo": "LEE · Comprensión",
+          "pages": [
+            "imprimibles/proyecto-4/lectura-sesion3_p1.webp",
+            "imprimibles/proyecto-4/lectura-sesion3_p2.webp",
+            "imprimibles/proyecto-4/lectura-sesion3_p3.webp",
+            "imprimibles/proyecto-4/lectura-sesion3_p4.webp",
+            "imprimibles/proyecto-4/lectura-sesion3_p5.webp"
+          ]
+        },
+        {
+          "id": "medicion-pinata-comisiones",
+          "title": "Medición de Piñata, Masa y Comisiones de Posada",
+          "sesion": "Sesiones 6 y 8 (PP3) · Lun 07 y Mié 09 Dic",
+          "campo": "Saberes y Ética · PP3",
+          "pages": [
+            "imprimibles/proyecto-4/medicion-pinata-comisiones_p1.webp",
+            "imprimibles/proyecto-4/medicion-pinata-comisiones_p2.webp"
+          ]
+        },
+        {
+          "id": "lectura-sesion5",
+          "title": "Lectura 5: Las posadas en el barrio y el trabajo en equipo",
+          "sesion": "LEE Sesión 5 · Mié 09 Dic",
+          "campo": "LEE · Comprensión",
+          "pages": [
+            "imprimibles/proyecto-4/lectura-sesion5_p1.webp",
+            "imprimibles/proyecto-4/lectura-sesion5_p2.webp",
+            "imprimibles/proyecto-4/lectura-sesion5_p3.webp",
+            "imprimibles/proyecto-4/lectura-sesion5_p4.webp",
+            "imprimibles/proyecto-4/lectura-sesion5_p5.webp"
+          ]
+        },
+        {
+          "id": "problemas-suma-resta",
+          "title": "Problemas Razonados de Suma, Resta y Presupuesto",
+          "sesion": "Retos Matemáticos 5 y 6 · Mié 09 y Vie 11 Dic",
+          "campo": "Pensamiento Matemático",
+          "pages": [
+            "imprimibles/proyecto-4/problemas-suma-resta_p1.webp",
+            "imprimibles/proyecto-4/problemas-suma-resta_p2.webp"
+          ]
+        },
+        {
+          "id": "cancionero-posada",
+          "title": "Cancionero Tradicional de Posada y Piñata",
+          "sesion": "LEE Sesión 6 · Mar 15 Dic",
+          "campo": "LEE · Fluidez",
+          "pages": [
+            "imprimibles/proyecto-4/cancionero-posada_p1.webp"
+          ]
+        }
+      ]
+    }
+  ]
+}

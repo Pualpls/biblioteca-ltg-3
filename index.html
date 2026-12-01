@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
+  <title>Biblioteca LTG 3° · Aula Interactiva</title>
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="favicon-512x512.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg-panel: #131e33;
+      --bg-card: #1a2844;
+      --bg-card-hover: #223458;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-2: #38bdf8;
+      --green: #10b981;
+      --purple: #8b5cf6;
+      --danger: #ef4444;
+      --radius: 16px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* ================= HOME VIEW ================= */
+    #homeView {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 24px 36px;
+      max-width: 1720px;
+      margin: 0 auto;
+    }
+
+    .top-header {
+      background: linear-gradient(135deg, #172554 0%, #1e1b4b 55%, #0f172a 100%);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 20px;
+      padding: 18px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .brand-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .school-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 4px 12px;
+      border-radius: 999px;
+      width: fit-content;
+    }
+
+    .top-header h1 {
+      font-size: clamp(1.35rem, 2.2vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 10px 16px;
+      min-height: 46px;
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:hover { background: var(--bg-card-hover); border-color: rgba(248, 250, 252, 0.35); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; border-color: transparent; }
+    .btn-primary:hover { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #042f2e; border-color: transparent; }
+    .btn-green:hover { background: linear-gradient(135deg, #34d399, #10b981); }
+    .btn-sky { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #082f49; border-color: transparent; }
+    .btn-sky:hover { background: linear-gradient(135deg, #7dd3fc, #38bdf8); }
+    .btn-ghost { background: rgba(15, 23, 42, 0.6); }
+    .btn-sm { padding: 7px 12px; min-height: 38px; font-size: 0.84rem; border-radius: 10px; }
+
+    /* TABS */
+    .main-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .tab-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tab-btn {
+      padding: 12px 20px;
+      min-height: 48px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: #cbd5e1;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
+      color: #ffffff;
+      border-color: rgba(147, 197, 253, 0.5);
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+    }
+
+    .cache-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    /* GLOBAL CACHE PROGRESS BANNER */
+    #cacheBanner {
+      display: none;
+      background: #172554;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    #cacheBanner.visible { display: flex; }
+    .progress-track {
+      flex: 1;
+      min-width: 220px;
+      height: 12px;
+      background: rgba(15, 23, 42, 0.8);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      transition: width 0.15s ease;
+    }
+
+    /* PANELS */
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* PROYECTO PRESELECTED SECTION */
+    .project-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(139, 92, 246, 0.14));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .project-banner h2 { font-size: 1.25rem; color: #fde68a; }
+    .project-banner p { font-size: 0.9rem; color: #cbd5e1; margin-top: 2px; }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: #cbd5e1;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #f59e0b;
+    }
+
+    .selection-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 14px;
+    }
+
+    .sel-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--accent);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .sel-card:hover {
+      background: var(--bg-card);
+      transform: translateY(-2px);
+      border-color: rgba(248, 250, 252, 0.35);
+    }
+
+    .sel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sel-sesion {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.15);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .sel-pages-badge {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .sel-book {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .sel-tema {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.38;
+    }
+
+    .sel-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+    }
+
+    /* BOOKS SHELF */
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 18px;
+    }
+
+    .book-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+      transition: transform 0.14s ease, border-color 0.15s ease;
+    }
+
+    .book-card:hover { transform: translateY(-3px); border-color: rgba(248, 250, 252, 0.35); }
+
+    .book-cover-wrap {
+      position: relative;
+      height: 230px;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      cursor: pointer;
+    }
+
+    .book-cover-wrap img {
+      max-height: 100%;
+      max-width: 100%;
+      border-radius: 8px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
+      object-fit: contain;
+    }
+
+    .book-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #ffffff;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .book-offline-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+
+    .book-offline-badge.full {
+      background: rgba(16, 185, 129, 0.9);
+      color: #022c22;
+      border-color: transparent;
+    }
+
+    .book-body {
+      padding: 14px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .book-title { font-size: 1.06rem; font-weight: 800; color: #ffffff; }
+    .book-sub { font-size: 0.82rem; color: var(--muted); }
+    .book-meta { font-size: 0.8rem; color: #94a3b8; display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .book-actions {
+      margin-top: auto;
+      padding-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    /* IMPRIMIBLES GRID */
+    .impr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .impr-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .impr-card:hover { background: var(--bg-card); transform: translateY(-2px); }
+    .impr-thumb {
+      width: 78px;
+      height: 108px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #ffffff;
+      flex-shrink: 0;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+    }
+    .impr-info { display: flex; flex-direction: column; gap: 5px; justify-content: center; }
+    .impr-title { font-size: 0.96rem; font-weight: 800; color: #ffffff; line-height: 1.25; }
+    .impr-meta { font-size: 0.8rem; color: #fde68a; font-weight: 600; }
+    .impr-pages { font-size: 0.78rem; color: var(--muted); }
+
+    /* ================= READER / PROJECTOR VIEW ================= */
+    #readerView {
+      position: fixed;
+      inset: 0;
+      background: #070d19;
+      display: none;
+      flex-direction: column;
+      z-index: 1000;
+    }
+    #readerView.open { display: flex; }
+
+    .reader-toolbar {
+      background: #0f172a;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+
+    .rt-left, .rt-center, .rt-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .reader-title-box {
+      display: flex;
+      flex-direction: column;
+      max-width: 340px;
+    }
+    .reader-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .reader-sub {
+      font-size: 0.76rem;
+      color: #fde68a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .page-jump-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 10px;
+      min-height: 42px;
+    }
+
+    .page-jump-wrap input {
+      width: 64px;
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .tool-btn {
+      min-height: 42px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tool-btn:hover { background: #334155; }
+    .tool-btn.active {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #f59e0b;
+    }
+
+    /* SESSION CONTEXT RIBBON */
+    #sessionRibbon {
+      display: none;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.22), rgba(56, 189, 248, 0.16));
+      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 6px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.85rem;
+      flex-wrap: wrap;
+    }
+    #sessionRibbon.visible { display: flex; }
+
+    /* STAGE */
+    .reader-stage-wrap {
+      position: relative;
+      flex: 1;
+      overflow: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #131f38 0%, #070d19 100%);
+      touch-action: pan-x pan-y;
+    }
+
+    .pages-container {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 12px 68px;
+      transform-origin: center center;
+      transition: transform 0.12s ease;
+    }
+
+    .page-slot {
+      position: relative;
+      background: #ffffff;
+      border-radius: 6px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .page-slot img {
+      display: block;
+      height: calc(100vh - 150px);
+      width: auto;
+      max-width: 47vw;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .pages-container.single-mode .page-slot img {
+      height: calc(100vh - 142px);
+      max-width: 90vw;
+    }
+
+    .page-slot.zoomed img {
+      max-width: none;
+    }
+
+    .page-num-tag {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* DRAWING OVERLAY CANVAS */
+    #drawCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+    #drawCanvas.drawing-active {
+      pointer-events: auto;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* BIG SIDE TOUCH ARROWS */
+    .nav-arrow {
+      position: fixed;
+      top: 52%;
+      transform: translateY(-50%);
+      width: 56px;
+      height: 112px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      font-size: 2rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+      backdrop-filter: blur(6px);
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+    .nav-arrow:hover { background: rgba(37, 99, 235, 0.88); }
+    .nav-arrow:active { transform: translateY(-50%) scale(0.95); }
+    .nav-arrow.prev { left: 10px; }
+    .nav-arrow.next { right: 10px; }
+    .nav-arrow:disabled { opacity: 0.25; cursor: not-allowed; }
+
+    /* BOTTOM SCRUBBER */
+    .reader-footer {
+      background: #0f172a;
+      border-top: 1px solid var(--border);
+      padding: 8px 18px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      z-index: 20;
+    }
+    .reader-footer input[type="range"] {
+      flex: 1;
+      accent-color: #f59e0b;
+      height: 8px;
+      cursor: pointer;
+    }
+    .footer-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      min-width: 150px;
+      text-align: right;
+    }
+
+    /* QUICK PROJECT DRAWER INSIDE READER */
+    #quickDrawer {
+      position: fixed;
+      top: 62px;
+      right: 12px;
+      width: min(440px, 92vw);
+      max-height: calc(100vh - 130px);
+      background: #131e33;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      display: none;
+      flex-direction: column;
+      z-index: 40;
+      overflow: hidden;
+    }
+    #quickDrawer.open { display: flex; }
+    .qd-header {
+      padding: 12px 16px;
+      background: #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .qd-list {
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .qd-item {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: left;
+      color: #f8fafc;
+    }
+    .qd-item:hover { background: #1e293b; border-color: #f59e0b; }
+    .qd-item .q-s { font-size: 0.75rem; color: #fde68a; font-weight: 800; }
+    .qd-item .q-b { font-size: 0.9rem; font-weight: 700; margin-top: 2px; }
+    .qd-item .q-t { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
+
+    /* LOADING INDICATOR */
+    .loading-toast {
+      position: fixed;
+      bottom: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: none;
+      z-index: 50;
+    }
+    .loading-toast.visible { display: block; }
+
+    @media (max-width: 900px) {
+      .pages-container { padding: 8px 12px; }
+      .nav-arrow { width: 42px; height: 76px; font-size: 1.4rem; }
+      .reader-title-box { max-width: 180px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== VISTA PRINCIPAL (BIBLIOTECA) ==================== -->
+  <div id="homeView">
+    <header class="top-header">
+      <div class="brand-col">
+        <span class="school-pill">🏫 Primaria Federal "José Clemente Orozco" · 3° Grado · CCT: 14DPR0334N · Sayula, Jalisco</span>
+        <h1>📚 Biblioteca Digital LTG 3° e Imprimibles del Aula</h1>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-green" id="btnCacheProject" onclick="cacheCurrentProject()">
+          💾 Guardar Proyecto 4 sin internet
+        </button>
+        <a class="btn btn-ghost" href="https://pualpls.github.io/juegos-interactivos/">
+          🎮 Volver al Portal de Juegos
+        </a>
+      </div>
+    </header>
+
+    <div id="cacheBanner">
+      <div style="font-weight:700; font-size:0.9rem;" id="cacheBannerText">Guardando páginas en caché local...</div>
+      <div class="progress-track"><div class="progress-fill" id="cacheProgressFill"></div></div>
+      <button type="button" class="btn btn-sm" onclick="cancelCacheDownload()">✖ Cancelar</button>
+    </div>
+
+    <div class="main-tabs">
+      <div class="tab-group">
+        <button type="button" class="tab-btn active" id="tabProyecto" onclick="switchTab('proyecto')">
+          🪅 Páginas del Proyecto 4
+        </button>
+        <button type="button" class="tab-btn" id="tabLibros" onclick="switchTab('libros')">
+          📚 Todos los Libros SEP (7)
+        </button>
+        <button type="button" class="tab-btn" id="tabImprimibles" onclick="switchTab('imprimibles')">
+          📄 Imprimibles Proyectables · P4
+        </button>
+      </div>
+      <div class="cache-status-pill" id="globalCachePill">
+        ⚡ Caché automática activa (0 págs. guardadas)
+      </div>
+    </div>
+
+    <!-- TAB 1: PÁGINAS PRESELECCIONADAS DEL PROYECTO 4 -->
+    <section class="tab-panel active" id="panelProyecto">
+      <div class="project-banner">
+        <div>
+          <h2 id="projTitle">🪅 Proyecto 4: Instructivos, juguetes reciclados y piñatas</h2>
+          <p id="projSub">Selecciona cualquier sesión para abrir directamente la página exacta del libro y seguir explorando libremente.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="switchTab('imprimibles')">📄 Ver Imprimibles del Proyecto</button>
+          <button type="button" class="btn btn-sky btn-sm" onclick="switchTab('libros')">📚 Explorar los 7 Libros</button>
+        </div>
+      </div>
+
+      <div class="filter-chips" id="blockFilters"></div>
+      <div class="selection-grid" id="selectionGrid"></div>
+    </section>
+
+    <!-- TAB 2: ESTANTERÍA DE LOS 7 LIBROS -->
+    <section class="tab-panel" id="panelLibros">
+      <div class="books-grid" id="booksGrid"></div>
+    </section>
+
+    <!-- TAB 3: IMPRIMIBLES PROYECTABLES DEL PROYECTO 4 -->
+    <section class="tab-panel" id="panelImprimibles">
+      <div class="project-banner" style="border-color: rgba(56, 189, 248, 0.4); background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(16, 185, 129, 0.12));">
+        <div>
+          <h2 style="color:#7dd3fc;">📄 Hojas Imprimibles Proyectables · Proyecto 4</h2>
+          <p>Proyecta en grande las lecturas, plantillas, tableros y ejercicios del aula mientras el grupo trabaja en su hoja impresa (sin exámenes).</p>
+        </div>
+      </div>
+      <div class="impr-grid" id="imprGrid"></div>
+    </section>
+  </div>
+
+  <!-- ==================== VISOR / PROYECTOR DE PANTALLA COMPLETA ==================== -->
+  <div id="readerView" aria-hidden="true">
+    <div class="reader-toolbar">
+      <div class="rt-left">
+        <button type="button" class="tool-btn" onclick="closeReader()" title="Regresar a la biblioteca">⬅ Biblioteca</button>
+        <div class="reader-title-box">
+          <div class="reader-title" id="readerTitle">Libro</div>
+          <div class="reader-sub" id="readerSub">Página</div>
+        </div>
+      </div>
+
+      <div class="rt-center">
+        <div class="page-jump-wrap" id="pageJumpWrap">
+          <span style="font-size:0.82rem; color:#94a3b8; font-weight:700;">Pág.</span>
+          <input type="number" id="pageInput" min="1" max="360" onkeydown="if(event.key==='Enter') jumpToInputPage()">
+          <button type="button" class="tool-btn" style="min-height:32px; padding:4px 10px;" onclick="jumpToInputPage()">Ir</button>
+        </div>
+        <button type="button" class="tool-btn active" id="btnSpread" onclick="setViewMode('spread')" title="Vista de libro abierto (2 páginas)">📖 Doble</button>
+        <button type="button" class="tool-btn" id="btnSingle" onclick="setViewMode('single')" title="Vista de 1 página en grande">📄 1 Pág.</button>
+        <button type="button" class="tool-btn" onclick="changeZoom(-0.25)" title="Alejar">➖</button>
+        <button type="button" class="tool-btn" id="btnZoomReset" onclick="resetZoom()" title="Restablecer zoom">100%</button>
+        <button type="button" class="tool-btn" onclick="changeZoom(0.25)" title="Acercar">➕</button>
+      </div>
+
+      <div class="rt-right">
+        <button type="button" class="tool-btn active" id="btnToolPan" onclick="setDrawTool('none')" title="Navegar y mover">✋ Mover</button>
+        <button type="button" class="tool-btn" id="btnToolHighlight" onclick="setDrawTool('highlight')" title="Resaltador amarillo temporal">🖍️ Resaltar</button>
+        <button type="button" class="tool-btn" id="btnToolPen" onclick="setDrawTool('pen')" title="Lápiz rojo temporal">✏️ Lápiz</button>
+        <button type="button" class="tool-btn" onclick="clearCanvas()" title="Borrar anotaciones">🗑️</button>
+        <button type="button" class="tool-btn" onclick="toggleQuickDrawer()" title="Cambiar a otra página del Proyecto 4">🪅 Proyecto 4</button>
+        <button type="button" class="tool-btn" onclick="toggleFullscreen()" title="Pantalla completa">⛶</button>
+      </div>
+    </div>
+
+    <div id="sessionRibbon">
+      <div id="sessionRibbonText" style="font-weight:700; color:#fde68a;"></div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" class="tool-btn" style="min-height:32px; padding:4px 10px;" id="btnReturnStart" onclick="returnToPlannedStart()">↩ Volver al inicio de la sesión</button>
+        <button type="button" class="tool-btn" style="min-height:32px; padding:4px 10px;" onclick="hideSessionRibbon()">✕</button>
+      </div>
+    </div>
+
+    <div class="reader-stage-wrap" id="stageWrap">
+      <div class="pages-container" id="pagesContainer">
+        <div class="page-slot" id="slotLeft">
+          <img id="imgLeft" alt="Página izquierda">
+          <span class="page-num-tag" id="tagLeft"></span>
+        </div>
+        <div class="page-slot" id="slotRight">
+          <img id="imgRight" alt="Página derecha">
+          <span class="page-num-tag" id="tagRight"></span>
+        </div>
+        <canvas id="drawCanvas"></canvas>
+      </div>
+    </div>
+
+    <button type="button" class="nav-arrow prev" id="btnPrev" onclick="stepPage(-1)" aria-label="Página anterior">‹</button>
+    <button type="button" class="nav-arrow next" id="btnNext" onclick="stepPage(1)" aria-label="Página siguiente">›</button>
+
+    <div class="reader-footer">
+      <span style="font-size:0.82rem; color:#94a3b8; font-weight:700;" id="footerLeftInfo">Inicio</span>
+      <input type="range" id="pageSlider" min="1" max="100" value="1" oninput="onSliderInput(this.value)">
+      <span class="footer-label" id="footerRightInfo">Pág. 1</span>
+    </div>
+
+    <div id="quickDrawer">
+      <div class="qd-header">
+        <span>🪅 Accesos del Proyecto 4</span>
+        <button type="button" class="tool-btn" style="min-height:30px; padding:2px 10px;" onclick="toggleQuickDrawer()">✕</button>
+      </div>
+      <div class="qd-list" id="quickDrawerList"></div>
+    </div>
+  </div>
+
+  <div class="loading-toast" id="loadingToast">Cargando página...</div>
+
+  <script>
+    const PAGES_CACHE_NAME = 'ltg-pages-v1';
+
+    const state = {
+      books: [],
+      booksMap: {},
+      proyectos: [],
+      activeProject: null,
+      activeBlockFilter: 'Todos',
+      // Reader state
+      mode: 'book', // 'book' | 'imprimible'
+      currentBook: null,
+      currentImpr: null,
+      pdfPage: 1,       // 1-based index into currentBook or currentImpr.pages
+      viewMode: window.innerWidth >= 900 ? 'spread' : 'single',
+      zoom: 1,
+      drawTool: 'none',
+      plannedContext: null, // { sesion, startPage, endPage, tema }
+      cancelDownload: false,
+      cachedUrls: new Set()
+    };
+
+    /* ================= INIT & SERVICE WORKER ================= */
+    async function init() {
+      if ('serviceWorker' in navigator) {
+        try { await navigator.serviceWorker.register('./sw.js'); } catch (e) { console.warn('SW:', e); }
+      }
+
+      const [booksResp, proyResp] = await Promise.all([
+        fetch('./data/books.json'),
+        fetch('./data/proyectos.json')
+      ]);
+      const booksData = await booksResp.json();
+      const proyData = await proyResp.json();
+
+      state.books = booksData.books || [];
+      state.books.forEach(b => state.booksMap[b.id] = b);
+      state.proyectos = proyData.proyectos || [];
+      state.activeProject = state.proyectos[0] || null;
+
+      await refreshCachedUrls();
+      renderProjectPanel();
+      renderBooksGrid();
+      renderImprimiblesGrid();
+      renderQuickDrawer();
+      setupDrawingCanvas();
+      setupKeyboardAndSwipe();
+      handleDeepLink();
+    }
+
+    /* ================= CACHE HELPERS ================= */
+    async function refreshCachedUrls() {
+      state.cachedUrls.clear();
+      if (!('caches' in window)) return;
+      try {
+        const cache = await caches.open(PAGES_CACHE_NAME);
+        const keys = await cache.keys();
+        keys.forEach(req => {
+          const u = new URL(req.url);
+          state.cachedUrls.add(u.pathname);
+        });
+      } catch (e) {}
+      updateCacheIndicators();
+    }
+
+    function countBookCached(book) {
+      const prefix = `/books/${book.id}/p`;
+      let c = 0;
+      state.cachedUrls.forEach(p => { if (p.includes(prefix)) c++; });
+      return c;
+    }
+
+    function updateCacheIndicators() {
+      const pill = document.getElementById('globalCachePill');
+      if (pill) {
+        pill.textContent = `⚡ Caché offline: ${state.cachedUrls.size} páginas guardadas en este equipo`;
+      }
+      state.books.forEach(book => {
+        const el = document.getElementById(`offline-badge-${book.id}`);
+        if (!el) return;
+        const n = countBookCached(book);
+        if (n >= book.totalPdfPages) {
+          el.textContent = '✓ 100% Offline';
+          el.classList.add('full');
+        } else if (n > 0) {
+          el.textContent = `💾 ${n}/${book.totalPdfPages}`;
+          el.classList.remove('full');
+        } else {
+          el.textContent = `☁️ ${book.sizeMB} MB`;
+          el.classList.remove('full');
+        }
+      });
+    }
+
+    async function cacheUrlList(urls, label) {
+      if (!('caches' in window)) {
+        alert('Tu navegador no soporta almacenamiento en caché offline.');
+        return;
+      }
+      state.cancelDownload = false;
+      const banner = document.getElementById('cacheBanner');
+      const txt = document.getElementById('cacheBannerText');
+      const fill = document.getElementById('cacheProgressFill');
+      banner.classList.add('visible');
+
+      const cache = await caches.open(PAGES_CACHE_NAME);
+      const uniqueUrls = [...new Set(urls)];
+      let done = 0;
+      const total = uniqueUrls.length;
+      const CONCURRENCY = 6;
+      let idx = 0;
+
+      async function worker() {
+        while (idx < total && !state.cancelDownload) {
+          const u = uniqueUrls[idx++];
+          try {
+            const already = await cache.match(u);
+            if (!already) {
+              const resp = await fetch(u);
+              if (resp.ok) await cache.put(u, resp);
+            }
+          } catch (e) {}
+          done++;
+          const pct = Math.round((done / total) * 100);
+          fill.style.width = `${pct}%`;
+          txt.textContent = `${label}: ${done}/${total} páginas (${pct}%)`;
+        }
+      }
+
+      await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
+      await refreshCachedUrls();
+
+      if (state.cancelDownload) {
+        txt.textContent = `Descarga pausada (${done}/${total} guardadas). Puedes reanudarla cuando gustes.`;
+      } else {
+        txt.textContent = `✅ ¡Listo! ${label} guardado sin internet (${total} páginas en caché).`;
+      }
+      setTimeout(() => { banner.classList.remove('visible'); }, 3500);
+    }
+
+    function cancelCacheDownload() {
+      state.cancelDownload = true;
+    }
+
+    function bookPageUrl(book, pdfPage) {
+      return book.pagePattern.replace('{num}', String(pdfPage).padStart(3, '0'));
+    }
+
+    function cacheBook(bookId, evt) {
+      if (evt) evt.stopPropagation();
+      const book = state.booksMap[bookId];
+      if (!book) return;
+      const urls = [book.cover];
+      for (let p = 1; p <= book.totalPdfPages; p++) {
+        urls.push(bookPageUrl(book, p));
+      }
+      cacheUrlList(urls, book.title);
+    }
+
+    function cacheCurrentProject() {
+      if (!state.activeProject) return;
+      const urls = [];
+      // Portadas
+      state.books.forEach(b => urls.push(b.cover));
+      // Todas las páginas preseleccionadas (+2 páginas extra de margen antes y después)
+      (state.activeProject.selecciones || []).forEach(sel => {
+        const book = state.booksMap[sel.bookId];
+        if (!book) return;
+        const startPdf = Math.max(1, sel.startPage + book.offset - 1);
+        const endPdf = Math.min(book.totalPdfPages, sel.endPage + book.offset + 2);
+        for (let p = startPdf; p <= endPdf; p++) {
+          urls.push(bookPageUrl(book, p));
+        }
+      });
+      // Todos los imprimibles del proyecto
+      (state.activeProject.imprimibles || []).forEach(imp => {
+        imp.pages.forEach(u => urls.push(u));
+      });
+      cacheUrlList(urls, 'Proyecto 4 (Páginas LTG + Imprimibles)');
+    }
+
+    /* ================= HOME RENDERING ================= */
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      if (tab === 'proyecto') {
+        document.getElementById('tabProyecto').classList.add('active');
+        document.getElementById('panelProyecto').classList.add('active');
+      } else if (tab === 'libros') {
+        document.getElementById('tabLibros').classList.add('active');
+        document.getElementById('panelLibros').classList.add('active');
+      } else {
+        document.getElementById('tabImprimibles').classList.add('active');
+        document.getElementById('panelImprimibles').classList.add('active');
+      }
+    }
+
+    function renderProjectPanel() {
+      if (!state.activeProject) return;
+      const sels = state.activeProject.selecciones || [];
+      const blocks = ['Todos', ...new Set(sels.map(s => s.bloque))];
+
+      const filtersEl = document.getElementById('blockFilters');
+      filtersEl.innerHTML = blocks.map(b => `
+        <button type="button" class="chip ${b === state.activeBlockFilter ? 'active' : ''}" onclick="setBlockFilter('${b.replace(/'/g, "\\'")}')">${b}</button>
+      `).join('');
+
+      const filtered = state.activeBlockFilter === 'Todos'
+        ? sels
+        : sels.filter(s => s.bloque === state.activeBlockFilter);
+
+      const grid = document.getElementById('selectionGrid');
+      grid.innerHTML = filtered.map((s) => {
+        const book = state.booksMap[s.bookId];
+        const accent = book ? book.accent : '#f59e0b';
+        const pageLabel = s.startPage === s.endPage ? `Pág. ${s.startPage}` : `Págs. ${s.startPage}–${s.endPage}`;
+        const origIdx = sels.indexOf(s);
+        return `
+          <div class="sel-card" style="border-left-color:${accent}" onclick="openSelection(${origIdx})">
+            <div class="sel-top">
+              <span class="sel-sesion">${s.sesion}</span>
+              <span class="sel-pages-badge">${pageLabel}</span>
+            </div>
+            <div class="sel-book">📖 ${s.bookTitle}</div>
+            <div class="sel-tema">${s.tema}</div>
+            <div class="sel-footer">
+              <span>${s.bloque}</span>
+              <span style="color:#7dd3fc; font-weight:700;">Proyectar ➔</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setBlockFilter(b) {
+      state.activeBlockFilter = b;
+      renderProjectPanel();
+    }
+
+    function renderBooksGrid() {
+      const grid = document.getElementById('booksGrid');
+      grid.innerHTML = state.books.map(book => `
+        <article class="book-card">
+          <div class="book-cover-wrap" onclick="openBook('${book.id}', 1, null, true)">
+            <span class="book-badge" style="border-color:${book.accent}">${book.badge}</span>
+            <span class="book-offline-badge" id="offline-badge-${book.id}">☁️ ${book.sizeMB} MB</span>
+            <img src="${book.cover}" alt="Portada ${book.title}" loading="lazy">
+          </div>
+          <div class="book-body">
+            <div class="book-title">${book.title}</div>
+            <div class="book-sub">${book.subtitle}</div>
+            <div class="book-meta">
+              <span>📄 ${book.totalPdfPages} págs.</span>
+              <span>⚖️ ${book.sizeMB} MB total</span>
+            </div>
+            <div class="book-actions">
+              <button type="button" class="btn btn-primary btn-sm" onclick="openBook('${book.id}', 1, null, true)">📖 Abrir libro</button>
+              <button type="button" class="btn btn-sm" onclick="cacheBook('${book.id}', event)" title="Descargar todo el libro en caché offline">💾</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+      updateCacheIndicators();
+    }
+
+    function renderImprimiblesGrid() {
+      const grid = document.getElementById('imprGrid');
+      const imps = (state.activeProject && state.activeProject.imprimibles) || [];
+      grid.innerHTML = imps.map((imp, idx) => `
+        <div class="impr-card" onclick="openImprimible(${idx})">
+          <img class="impr-thumb" src="${imp.pages[0]}" alt="${imp.title}" loading="lazy">
+          <div class="impr-info">
+            <div class="impr-meta">${imp.sesion}</div>
+            <div class="impr-title">${imp.title}</div>
+            <div class="impr-pages">${imp.campo} · ${imp.pages.length} ${imp.pages.length === 1 ? 'hoja' : 'hojas'}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderQuickDrawer() {
+      const list = document.getElementById('quickDrawerList');
+      if (!state.activeProject) return;
+      const sels = state.activeProject.selecciones || [];
+      list.innerHTML = sels.map((s, idx) => {
+        const range = s.startPage === s.endPage ? `Pág. ${s.startPage}` : `Págs. ${s.startPage}–${s.endPage}`;
+        return `
+          <button type="button" class="qd-item" onclick="openSelection(${idx}); toggleQuickDrawer(false);">
+            <div class="q-s">${s.sesion} · ${range}</div>
+            <div class="q-b">📖 ${s.bookTitle}</div>
+            <div class="q-t">${s.tema}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    /* ================= READER LOGIC ================= */
+    function openSelection(idx) {
+      const s = state.activeProject.selecciones[idx];
+      if (!s) return;
+      openBook(s.bookId, s.startPage, {
+        sesion: s.sesion,
+        startPage: s.startPage,
+        endPage: s.endPage,
+        tema: s.tema
+      }, false);
+    }
+
+    function openBook(bookId, pageNum, plannedCtx = null, isPdfIndex = false) {
+      const book = state.booksMap[bookId];
+      if (!book) return;
+      state.mode = 'book';
+      state.currentBook = book;
+      state.currentImpr = null;
+      state.plannedContext = plannedCtx;
+
+      const targetPdf = isPdfIndex
+        ? clamp(pageNum, 1, book.totalPdfPages)
+        : clamp(pageNum + book.offset, 1, book.totalPdfPages);
+      state.pdfPage = targetPdf;
+      state.zoom = 1;
+
+      document.getElementById('pageJumpWrap').style.display = 'inline-flex';
+      document.getElementById('btnSpread').style.display = 'inline-flex';
+      document.getElementById('btnSingle').style.display = 'inline-flex';
+      document.getElementById('readerTitle').textContent = book.title;
+      document.getElementById('pageSlider').min = 1;
+      document.getElementById('pageSlider').max = book.totalPdfPages;
+      document.getElementById('pageInput').max = book.maxBookPage;
+
+      updateSessionRibbon();
+      openReaderOverlay();
+      renderCurrentPages();
+      syncUrl();
+    }
+
+    function openImprimible(idx) {
+      const imp = state.activeProject.imprimibles[idx];
+      if (!imp) return;
+      state.mode = 'imprimible';
+      state.currentImpr = imp;
+      state.currentBook = null;
+      state.plannedContext = null;
+      state.pdfPage = 1;
+      state.zoom = 1;
+
+      document.getElementById('pageJumpWrap').style.display = 'none';
+      document.getElementById('btnSpread').style.display = imp.pages.length > 1 ? 'inline-flex' : 'none';
+      document.getElementById('btnSingle').style.display = imp.pages.length > 1 ? 'inline-flex' : 'none';
+      document.getElementById('readerTitle').textContent = imp.title;
+      document.getElementById('pageSlider').min = 1;
+      document.getElementById('pageSlider').max = imp.pages.length;
+
+      hideSessionRibbon();
+      openReaderOverlay();
+      renderCurrentPages();
+      syncUrl();
+    }
+
+    function openReaderOverlay() {
+      const rv = document.getElementById('readerView');
+      rv.classList.add('open');
+      rv.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      updateViewModeButtons();
+      setDrawTool('none');
+      clearCanvas();
+    }
+
+    function closeReader() {
+      const rv = document.getElementById('readerView');
+      rv.classList.remove('open');
+      rv.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      toggleQuickDrawer(false);
+      history.replaceState(null, '', window.location.pathname);
+      refreshCachedUrls();
+    }
+
+    function updateSessionRibbon() {
+      const ribbon = document.getElementById('sessionRibbon');
+      const txt = document.getElementById('sessionRibbonText');
+      if (state.plannedContext) {
+        const c = state.plannedContext;
+        const range = c.startPage === c.endPage ? `pág. ${c.startPage}` : `págs. ${c.startPage}–${c.endPage}`;
+        txt.textContent = `📌 ${c.sesion} · Rango planeado: ${range} — ${c.tema}`;
+        ribbon.classList.add('visible');
+      } else {
+        ribbon.classList.remove('visible');
+      }
+    }
+
+    function hideSessionRibbon() {
+      document.getElementById('sessionRibbon').classList.remove('visible');
+    }
+
+    function returnToPlannedStart() {
+      if (!state.plannedContext || !state.currentBook) return;
+      state.pdfPage = clamp(state.plannedContext.startPage + state.currentBook.offset, 1, state.currentBook.totalPdfPages);
+      renderCurrentPages();
+      syncUrl();
+    }
+
+    function getSpreadPages() {
+      if (state.mode === 'imprimible') {
+        const total = state.currentImpr.pages.length;
+        if (state.viewMode === 'single' || total === 1) return [state.pdfPage];
+        const left = state.pdfPage % 2 === 1 ? state.pdfPage : state.pdfPage - 1;
+        const right = left + 1 <= total ? left + 1 : null;
+        return right ? [left, right] : [left];
+      }
+
+      const book = state.currentBook;
+      const total = book.totalPdfPages;
+      if (state.viewMode === 'single') return [state.pdfPage];
+
+      // Portada sola
+      if (state.pdfPage === 1) return [1];
+
+      // Alinear página impresa PAR a la izquierda y página impresa IMPAR a la derecha
+      const printed = state.pdfPage - book.offset;
+      let leftPdf;
+      if (printed <= 0) {
+        leftPdf = state.pdfPage % 2 === 0 ? state.pdfPage : state.pdfPage - 1;
+      } else if (printed % 2 === 0) {
+        leftPdf = state.pdfPage;
+      } else {
+        leftPdf = state.pdfPage - 1;
+      }
+      leftPdf = clamp(leftPdf, 2, total);
+      const rightPdf = leftPdf + 1 <= total ? leftPdf + 1 : null;
+      return rightPdf ? [leftPdf, rightPdf] : [leftPdf];
+    }
+
+    function formatBookPageLabel(pdfIdx) {
+      if (state.mode === 'imprimible') return `Hoja ${pdfIdx} de ${state.currentImpr.pages.length}`;
+      if (pdfIdx === 1) return 'Portada';
+      const bp = pdfIdx - state.currentBook.offset;
+      if (bp < 1) return `Preliminar (PDF ${pdfIdx})`;
+      return `Pág. ${bp}`;
+    }
+
+    function renderCurrentPages() {
+      clearCanvas();
+      const pages = getSpreadPages();
+      const container = document.getElementById('pagesContainer');
+      const slotLeft = document.getElementById('slotLeft');
+      const slotRight = document.getElementById('slotRight');
+      const imgLeft = document.getElementById('imgLeft');
+      const imgRight = document.getElementById('imgRight');
+      const tagLeft = document.getElementById('tagLeft');
+      const tagRight = document.getElementById('tagRight');
+
+      const isSingle = pages.length === 1;
+      container.classList.toggle('single-mode', isSingle);
+
+      const getUrl = (p) => state.mode === 'book'
+        ? bookPageUrl(state.currentBook, p)
+        : state.currentImpr.pages[p - 1];
+
+      const toast = document.getElementById('loadingToast');
+      toast.classList.add('visible');
+      let pendingLoads = pages.length;
+      const onLoaded = () => {
+        pendingLoads--;
+        if (pendingLoads <= 0) {
+          toast.classList.remove('visible');
+          resizeCanvasToContainer();
+        }
+      };
+
+      imgLeft.onload = onLoaded;
+      imgLeft.onerror = onLoaded;
+      imgLeft.src = getUrl(pages[0]);
+      tagLeft.textContent = formatBookPageLabel(pages[0]);
+      slotLeft.style.display = 'flex';
+
+      if (!isSingle) {
+        imgRight.onload = onLoaded;
+        imgRight.onerror = onLoaded;
+        imgRight.src = getUrl(pages[1]);
+        tagRight.textContent = formatBookPageLabel(pages[1]);
+        slotRight.style.display = 'flex';
+      } else {
+        slotRight.style.display = 'none';
+        imgRight.removeAttribute('src');
+      }
+
+      // Actualizar controles y etiquetas
+      const total = state.mode === 'book' ? state.currentBook.totalPdfPages : state.currentImpr.pages.length;
+      document.getElementById('pageSlider').value = pages[0];
+      document.getElementById('btnPrev').disabled = pages[0] <= 1;
+      document.getElementById('btnNext').disabled = pages[pages.length - 1] >= total;
+
+      const labelText = isSingle
+        ? formatBookPageLabel(pages[0])
+        : `${formatBookPageLabel(pages[0])} – ${formatBookPageLabel(pages[1])}`;
+      document.getElementById('readerSub').textContent = labelText;
+      document.getElementById('footerRightInfo').textContent = `${labelText} / ${state.mode === 'book' ? 'Pág. ' + state.currentBook.maxBookPage : total + ' hojas'}`;
+      document.getElementById('footerLeftInfo').textContent = state.mode === 'book' ? state.currentBook.subtitle : state.currentImpr.sesion;
+
+      if (state.mode === 'book') {
+        const bp = Math.max(1, pages[0] - state.currentBook.offset);
+        document.getElementById('pageInput').value = pages[0] === 1 ? 1 : bp;
+      }
+
+      applyZoom();
+      preloadNeighbors(pages[pages.length - 1], pages[0], total, getUrl);
+    }
+
+    function preloadNeighbors(lastPage, firstPage, total, getUrl) {
+      const toPreload = [lastPage + 1, lastPage + 2, lastPage + 3, firstPage - 1, firstPage - 2]
+        .filter(p => p >= 1 && p <= total);
+      toPreload.forEach(p => {
+        const img = new Image();
+        img.src = getUrl(p);
+      });
+    }
+
+    function stepPage(dir) {
+      const total = state.mode === 'book' ? state.currentBook.totalPdfPages : state.currentImpr.pages.length;
+      const pages = getSpreadPages();
+      if (dir > 0) {
+        const next = pages[pages.length - 1] + 1;
+        if (next <= total) {
+          state.pdfPage = next;
+          renderCurrentPages();
+          syncUrl();
+        }
+      } else {
+        const prev = pages[0] - 1;
+        if (prev >= 1) {
+          state.pdfPage = prev;
+          renderCurrentPages();
+          syncUrl();
+        }
+      }
+    }
+
+    function jumpToInputPage() {
+      if (state.mode !== 'book') return;
+      const val = parseInt(document.getElementById('pageInput').value, 10);
+      if (isNaN(val)) return;
+      const targetPdf = clamp(val + state.currentBook.offset, 1, state.currentBook.totalPdfPages);
+      state.pdfPage = targetPdf;
+      renderCurrentPages();
+      syncUrl();
+    }
+
+    function onSliderInput(val) {
+      const n = parseInt(val, 10);
+      if (isNaN(n)) return;
+      state.pdfPage = n;
+      renderCurrentPages();
+    }
+
+    function setViewMode(m) {
+      state.viewMode = m;
+      updateViewModeButtons();
+      renderCurrentPages();
+    }
+
+    function updateViewModeButtons() {
+      document.getElementById('btnSpread').classList.toggle('active', state.viewMode === 'spread');
+      document.getElementById('btnSingle').classList.toggle('active', state.viewMode === 'single');
+    }
+
+    function changeZoom(delta) {
+      state.zoom = clamp(Math.round((state.zoom + delta) * 100) / 100, 0.75, 2.5);
+      applyZoom();
+    }
+
+    function resetZoom() {
+      state.zoom = 1;
+      applyZoom();
+    }
+
+    function applyZoom() {
+      const c = document.getElementById('pagesContainer');
+      c.style.transform = `scale(${state.zoom})`;
+      c.style.transformOrigin = state.zoom > 1 ? 'top center' : 'center center';
+      document.getElementById('btnZoomReset').textContent = `${Math.round(state.zoom * 100)}%`;
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function toggleQuickDrawer(forceState) {
+      const el = document.getElementById('quickDrawer');
+      const next = typeof forceState === 'boolean' ? forceState : !el.classList.contains('open');
+      el.classList.toggle('open', next);
+    }
+
+    /* ================= ANOTADOR TÁCTIL EN PANTALLA ================= */
+    let isDrawing = false;
+    let ctx = null;
+
+    function setupDrawingCanvas() {
+      const canvas = document.getElementById('drawCanvas');
+      ctx = canvas.getContext('2d');
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) * (canvas.width / rect.width),
+          y: (e.clientY - rect.top) * (canvas.height / rect.height)
+        };
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state.drawTool === 'none') return;
+        isDrawing = true;
+        canvas.setPointerCapture(e.pointerId);
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (state.drawTool === 'highlight') {
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.38)';
+          ctx.lineWidth = 24;
+        } else {
+          ctx.strokeStyle = 'rgba(239, 68, 68, 0.92)';
+          ctx.lineWidth = 5;
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDrawing) return;
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      });
+
+      const stop = () => { isDrawing = false; };
+      canvas.addEventListener('pointerup', stop);
+      canvas.addEventListener('pointercancel', stop);
+      window.addEventListener('resize', resizeCanvasToContainer);
+    }
+
+    function resizeCanvasToContainer() {
+      const canvas = document.getElementById('drawCanvas');
+      const c = document.getElementById('pagesContainer');
+      if (!canvas || !c) return;
+      canvas.width = c.offsetWidth || 1200;
+      canvas.height = c.offsetHeight || 800;
+    }
+
+    function setDrawTool(tool) {
+      state.drawTool = tool;
+      const canvas = document.getElementById('drawCanvas');
+      canvas.classList.toggle('drawing-active', tool !== 'none');
+      document.getElementById('btnToolPan').classList.toggle('active', tool === 'none');
+      document.getElementById('btnToolHighlight').classList.toggle('active', tool === 'highlight');
+      document.getElementById('btnToolPen').classList.toggle('active', tool === 'pen');
+    }
+
+    function clearCanvas() {
+      const canvas = document.getElementById('drawCanvas');
+      if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    /* ================= TECLADO, SWIPE Y DEEP LINKS ================= */
+    function setupKeyboardAndSwipe() {
+      document.addEventListener('keydown', (e) => {
+        const open = document.getElementById('readerView').classList.contains('open');
+        if (!open) return;
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); stepPage(1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); stepPage(-1); }
+        else if (e.key === 'Escape') { closeReader(); }
+        else if (e.key === '+' || e.key === '=') { changeZoom(0.25); }
+        else if (e.key === '-') { changeZoom(-0.25); }
+      });
+
+      let startX = 0;
+      const stage = document.getElementById('stageWrap');
+      stage.addEventListener('touchstart', (e) => {
+        if (state.drawTool !== 'none' || state.zoom > 1 || e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+      }, { passive: true });
+      stage.addEventListener('touchend', (e) => {
+        if (state.drawTool !== 'none' || state.zoom > 1 || !startX) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        startX = 0;
+        if (Math.abs(dx) > 70) {
+          stepPage(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+    }
+
+    function syncUrl() {
+      const params = new URLSearchParams();
+      if (state.mode === 'book' && state.currentBook) {
+        params.set('libro', state.currentBook.id);
+        const bp = Math.max(1, state.pdfPage - state.currentBook.offset);
+        params.set('pag', state.pdfPage === 1 ? 'portada' : String(bp));
+        if (state.plannedContext) {
+          params.set('sesion', state.plannedContext.sesion);
+          params.set('fin', String(state.plannedContext.endPage));
+        }
+      } else if (state.mode === 'imprimible' && state.currentImpr) {
+        params.set('imprimible', state.currentImpr.id);
+      }
+      history.replaceState(null, '', `${window.location.pathname}?${params.toString()}`);
+    }
+
+    function handleDeepLink() {
+      const params = new URLSearchParams(window.location.search);
+      const libro = params.get('libro');
+      const impr = params.get('imprimible');
+      const tab = params.get('tab');
+
+      if (tab === 'libros' || tab === 'imprimibles' || tab === 'proyecto') {
+        switchTab(tab);
+      }
+
+      if (libro && state.booksMap[libro]) {
+        const pagRaw = params.get('pag') || '1';
+        const isCover = pagRaw === 'portada';
+        const pag = isCover ? 1 : (parseInt(pagRaw, 10) || 1);
+        const fin = parseInt(params.get('fin') || '', 10);
+        const sesion = params.get('sesion');
+        let ctx = null;
+        if (sesion) {
+          // Intentar encontrar el tema completo en el catálogo
+          const match = (state.activeProject?.selecciones || []).find(
+            s => s.bookId === libro && s.startPage === pag
+          );
+          ctx = {
+            sesion,
+            startPage: pag,
+            endPage: isNaN(fin) ? (match ? match.endPage : pag) : fin,
+            tema: match ? match.tema : 'Consulta directa desde planeación'
+          };
+        }
+        openBook(libro, pag, ctx, isCover);
+        return;
+      }
+
+      if (impr && state.activeProject) {
+        const idx = (state.activeProject.imprimibles || []).findIndex(i => i.id === impr);
+        if (idx >= 0) openImprimible(idx);
+      }
+    }
+
+    function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+    init();
+  </script>
+</body>
+</html>
