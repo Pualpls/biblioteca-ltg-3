@@ -543,21 +543,29 @@
       flex: 1;
       overflow: auto;
       display: flex;
-      align-items: center;
-      justify-content: center;
       background: radial-gradient(circle at center, #131f38 0%, #070d19 100%);
-      touch-action: pan-x pan-y;
+      overscroll-behavior: contain;
+    }
+
+    .reader-stage-wrap.pannable {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .reader-stage-wrap.pannable.panning {
+      cursor: grabbing;
+      user-select: none;
     }
 
     .pages-container {
       position: relative;
+      margin: auto;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
       padding: 12px 68px;
-      transform-origin: center center;
-      transition: transform 0.12s ease;
+      flex-shrink: 0;
     }
 
     .page-slot {
@@ -1542,13 +1550,65 @@
       document.getElementById('btnSingle').classList.toggle('active', state.viewMode === 'single');
     }
 
-    function changeZoom(delta) { state.zoom = clamp(Math.round((state.zoom + delta) * 100) / 100, 0.75, 2.5); applyZoom(); }
-    function resetZoom() { state.zoom = 1; applyZoom(); }
+    function changeZoom(delta) {
+      const stage = document.getElementById('stageWrap');
+      const prevZoom = state.zoom;
+      const nextZoom = clamp(Math.round((state.zoom + delta) * 100) / 100, 0.75, 3.0);
+      if (nextZoom === prevZoom) return;
+
+      // Record current viewport center ratio so zoom focuses on what user is viewing
+      const cx = stage.scrollWidth > 0 ? (stage.scrollLeft + stage.clientWidth / 2) / stage.scrollWidth : 0.5;
+      const cy = stage.scrollHeight > 0 ? (stage.scrollTop + stage.clientHeight / 2) / stage.scrollHeight : 0.5;
+
+      state.zoom = nextZoom;
+      applyZoom();
+
+      requestAnimationFrame(() => {
+        stage.scrollLeft = Math.max(0, cx * stage.scrollWidth - stage.clientWidth / 2);
+        stage.scrollTop = Math.max(0, cy * stage.scrollHeight - stage.clientHeight / 2);
+      });
+    }
+
+    function resetZoom() {
+      state.zoom = 1;
+      applyZoom();
+      const stage = document.getElementById('stageWrap');
+      stage.scrollLeft = 0;
+      stage.scrollTop = 0;
+    }
+
     function applyZoom() {
-      const c = document.getElementById('pagesContainer');
-      c.style.transform = `scale(${state.zoom})`;
-      c.style.transformOrigin = state.zoom > 1 ? 'top center' : 'center center';
+      const stage = document.getElementById('stageWrap');
+      const imgLeft = document.getElementById('imgLeft');
+      const imgRight = document.getElementById('imgRight');
+      const isSingle = document.getElementById('pagesContainer').classList.contains('single-mode');
+
+      // Base fit height inside stage viewport
+      const stageH = Math.max(320, (stage.clientHeight || (window.innerHeight - 140)) - 28);
+      const targetH = Math.round(stageH * state.zoom);
+
+      [imgLeft, imgRight].forEach(img => {
+        if (!img) return;
+        if (state.zoom === 1) {
+          img.style.height = `${stageH}px`;
+          img.style.maxWidth = isSingle ? '90vw' : '47vw';
+        } else {
+          img.style.height = `${targetH}px`;
+          img.style.maxWidth = 'none';
+        }
+      });
+
       document.getElementById('btnZoomReset').textContent = `${Math.round(state.zoom * 100)}%`;
+      requestAnimationFrame(() => {
+        resizeCanvasToContainer();
+        updatePannableState();
+      });
+    }
+
+    function updatePannableState() {
+      const stage = document.getElementById('stageWrap');
+      const canScroll = (stage.scrollWidth > stage.clientWidth + 4) || (stage.scrollHeight > stage.clientHeight + 4);
+      stage.classList.toggle('pannable', state.drawTool === 'none' && canScroll);
     }
 
     function toggleFullscreen() {
@@ -1581,8 +1641,8 @@
       const getPos = (e) => {
         const rect = drawCanvas.getBoundingClientRect();
         return {
-          x: (e.clientX - rect.left) * (drawCanvas.width / rect.width),
-          y: (e.clientY - rect.top) * (drawCanvas.height / rect.height)
+          nx: (e.clientX - rect.left) / (rect.width || 1),
+          ny: (e.clientY - rect.top) / (rect.height || 1)
         };
       };
 
@@ -1603,7 +1663,7 @@
       const stop = () => { activeStroke = null; };
       drawCanvas.addEventListener('pointerup', stop);
       drawCanvas.addEventListener('pointercancel', stop);
-      window.addEventListener('resize', resizeCanvasToContainer);
+      window.addEventListener('resize', () => { applyZoom(); });
     }
 
     function redrawAllStrokes() {
@@ -1611,8 +1671,10 @@
       const hiCanvas = document.getElementById('highlightCanvas');
       if (!penCtx || !hiCtx) return;
 
-      penCtx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-      hiCtx.clearRect(0, 0, hiCanvas.width, hiCanvas.height);
+      const w = drawCanvas.width;
+      const h = drawCanvas.height;
+      penCtx.clearRect(0, 0, w, h);
+      hiCtx.clearRect(0, 0, w, h);
 
       for (const stroke of state.strokes) {
         if (!stroke.points.length) continue;
@@ -1623,17 +1685,19 @@
         if (stroke.type === 'highlight') {
           // Color sólido en la capa multiply: CSS controla opacidad uniforme (0.34) sin apilarse nunca
           targetCtx.strokeStyle = '#fde047';
-          targetCtx.lineWidth = 28;
+          targetCtx.lineWidth = Math.max(18, Math.round(28 * state.zoom));
         } else {
           targetCtx.strokeStyle = 'rgba(239, 68, 68, 0.92)';
-          targetCtx.lineWidth = 5;
+          targetCtx.lineWidth = Math.max(3, Math.round(5 * state.zoom));
         }
-        targetCtx.moveTo(stroke.points[0].x, stroke.points[0].y);
+        const x0 = stroke.points[0].nx * w;
+        const y0 = stroke.points[0].ny * h;
+        targetCtx.moveTo(x0, y0);
         if (stroke.points.length === 1) {
-          targetCtx.lineTo(stroke.points[0].x + 0.1, stroke.points[0].y + 0.1);
+          targetCtx.lineTo(x0 + 0.1, y0 + 0.1);
         } else {
           for (let i = 1; i < stroke.points.length; i++) {
-            targetCtx.lineTo(stroke.points[i].x, stroke.points[i].y);
+            targetCtx.lineTo(stroke.points[i].nx * w, stroke.points[i].ny * h);
           }
         }
         targetCtx.stroke();
@@ -1661,6 +1725,7 @@
       document.getElementById('btnToolPan').classList.toggle('active', tool === 'none');
       document.getElementById('btnToolHighlight').classList.toggle('active', tool === 'highlight');
       document.getElementById('btnToolPen').classList.toggle('active', tool === 'pen');
+      updatePannableState();
     }
 
     function undoLastStroke() {
@@ -1691,6 +1756,46 @@
 
       let startX = 0;
       const stage = document.getElementById('stageWrap');
+
+      // Arrastrar para desplazarse con mouse o dedo cuando hay zoom (modo Mover)
+      let panState = null;
+      stage.addEventListener('pointerdown', (e) => {
+        if (state.drawTool !== 'none') return;
+        const canScroll = (stage.scrollWidth > stage.clientWidth + 4) || (stage.scrollHeight > stage.clientHeight + 4);
+        if (!canScroll) return;
+        panState = {
+          id: e.pointerId,
+          x: e.clientX,
+          y: e.clientY,
+          sl: stage.scrollLeft,
+          st: stage.scrollTop
+        };
+        stage.setPointerCapture(e.pointerId);
+        stage.classList.add('panning');
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (!panState || e.pointerId !== panState.id) return;
+        stage.scrollLeft = panState.sl - (e.clientX - panState.x);
+        stage.scrollTop = panState.st - (e.clientY - panState.y);
+      });
+
+      const endPan = (e) => {
+        if (!panState || e.pointerId !== panState.id) return;
+        panState = null;
+        stage.classList.remove('panning');
+      };
+      stage.addEventListener('pointerup', endPan);
+      stage.addEventListener('pointercancel', endPan);
+
+      // Zoom con Ctrl + Rueda del ratón
+      stage.addEventListener('wheel', (e) => {
+        if (!e.ctrlKey) return;
+        e.preventDefault();
+        changeZoom(e.deltaY < 0 ? 0.25 : -0.25);
+      }, { passive: false });
+
+      // Swipe horizontal para pasar página cuando está sin zoom
       stage.addEventListener('touchstart', (e) => {
         if (state.drawTool !== 'none' || state.zoom > 1 || e.touches.length !== 1) return;
         startX = e.touches[0].clientX;
