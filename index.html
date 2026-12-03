@@ -234,7 +234,98 @@
       border-radius: 999px;
       font-size: 0.85rem;
       font-weight: 600;
+      cursor: default;
+      user-select: none;
     }
+
+    /* MODAL OCULTO DOCENTE DE CACHÉ OFFLINE PERMANENTE */
+    .vault-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(5px);
+      z-index: 600;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .vault-modal-overlay.open { display: flex; }
+    .vault-modal-box {
+      width: min(760px, 100%);
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #131e33;
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      color: #f8fafc;
+    }
+    .vault-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      padding-bottom: 10px;
+    }
+    .vault-header h2 { font-size: 1.12rem; margin: 0; color: #ffffff; }
+    .vault-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 10px;
+    }
+    .vault-stat-card {
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .vault-stat-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; font-weight: 700; }
+    .vault-stat-val { font-size: 0.94rem; font-weight: 800; color: #f8fafc; }
+    .vault-alert {
+      display: none;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 10px 13px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+    }
+    .vault-alert.visible { display: block; }
+    .vault-actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .vault-book-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .vault-book-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.86rem;
+    }
+    .vault-book-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .vault-pill-ok { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.76rem; }
+    .vault-pill-warn { background: rgba(245, 158, 11, 0.2); color: #fde68a; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-size: 0.76rem; }
 
     /* GLOBAL CACHE PROGRESS BANNER */
     #cacheBanner {
@@ -983,9 +1074,12 @@
     </header>
 
     <div id="cacheBanner">
-      <div style="font-weight:700; font-size:0.9rem;" id="cacheBannerText">Guardando páginas en caché local...</div>
+      <div style="font-weight:700; font-size:0.9rem;" id="cacheBannerText">Guardando páginas en bóveda offline...</div>
       <div class="progress-track"><div class="progress-fill" id="cacheProgressFill"></div></div>
-      <button type="button" class="btn btn-sm" onclick="cancelCacheDownload()">✖ Cancelar</button>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button type="button" class="btn btn-sm" id="btnRetryFailedCache" style="display:none; background:#f59e0b; color:#0f172a; border-color:#fbbf24;" onclick="retryLastFailedUrls()">🔄 Reintentar faltantes</button>
+        <button type="button" class="btn btn-sm" id="btnCancelCache" onclick="cancelCacheDownload()">✖ Cancelar</button>
+      </div>
     </div>
 
     <div class="main-tabs">
@@ -1008,7 +1102,7 @@
         </div>
       </div>
 
-      <div class="cache-status-pill" id="globalCachePill">
+      <div class="cache-status-pill" id="globalCachePill" onclick="handleCachePillTap()" title="3 clics rápidos (o Ctrl+Shift+D) para abrir el panel oculto de caché offline">
         ⚡ Caché offline: 0 páginas guardadas
       </div>
     </div>
@@ -1173,10 +1267,68 @@
     </div>
   </div>
 
+  <!-- MODAL OCULTO DOCENTE: CACHÉ OFFLINE PERMANENTE Y DESCARGA COMPLETA -->
+  <div class="vault-modal-overlay" id="offlineVaultModal" onclick="if(event.target===this) closeOfflineVaultModal()">
+    <div class="vault-modal-box" role="dialog" aria-modal="true" aria-labelledby="vaultModalTitle">
+      <div class="vault-header">
+        <h2 id="vaultModalTitle">🔐 Panel Docente de Caché Offline Permanente</h2>
+        <button type="button" class="btn btn-sm" onclick="closeOfflineVaultModal()">✕ Cerrar</button>
+      </div>
+
+      <div class="vault-stats-grid">
+        <div class="vault-stat-card">
+          <span class="vault-stat-label">Persistencia al reiniciar PC</span>
+          <span class="vault-stat-val" id="vaultPersistVal">Verificando...</span>
+        </div>
+        <div class="vault-stat-card">
+          <span class="vault-stat-label">Páginas en bóveda local</span>
+          <span class="vault-stat-val" id="vaultTotalCountVal">0 / 0</span>
+        </div>
+        <div class="vault-stat-card">
+          <span class="vault-stat-label">Espacio usado en este equipo</span>
+          <span class="vault-stat-val" id="vaultQuotaVal">Calculando...</span>
+        </div>
+      </div>
+
+      <div class="vault-alert" id="vaultPersistAlert"></div>
+
+      <div class="vault-actions-row">
+        <button type="button" class="btn btn-green btn-sm" id="btnVaultDownloadAll" onclick="cacheAllLibrary()">
+          ⬇️ Descargar TODOS los libros y recursos de una
+        </button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnVaultRepairMissing" onclick="cacheMissingLibrary()">
+          🔄 Completar páginas faltantes
+        </button>
+        <button type="button" class="btn btn-sm" id="btnVaultRequestPersist" onclick="requestPersistFromModal()">
+          🔒 Proteger almacenamiento
+        </button>
+        <button type="button" class="btn btn-sm" id="btnVaultInstallPwa" style="display:none; background:#0ea5e9; color:#020617;" onclick="triggerPwaInstall()">
+          📲 Instalar como App (PWA)
+        </button>
+      </div>
+
+      <div class="vault-book-list" id="vaultBookList"></div>
+    </div>
+  </div>
+
   <div class="loading-toast" id="loadingToast">Cargando página...</div>
 
   <script>
     const PAGES_CACHE_NAME = 'ltg-pages-v1';
+    const IDB_NAME = 'ltg-offline-vault';
+    const IDB_VERSION = 1;
+    const IDB_STORE = 'pages';
+    const VAULT_COUNT_META_KEY = 'ltg-vault-last-count-v1';
+
+    let vaultDbPromise = null;
+    let deferredInstallPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btnVaultInstallPwa');
+      if (btn) btn.style.display = 'inline-flex';
+    });
 
     const state = {
       books: [],
@@ -1196,6 +1348,12 @@
       drawTool: 'none',
       plannedContext: null,
       cancelDownload: false,
+      isDownloading: false,
+      lastFailedUrls: [],
+      lastFailedLabel: '',
+      storagePersisted: null,
+      storageEstimate: null,
+      storageWipedNotice: false,
       cachedUrls: new Set(),
       // Stroke history for non-stacking highlighter + undo + lightweight per-page vector layers
       strokes: [], // { type: 'highlight'|'pen', color, baseWidth, points: [{nx,ny}] }
@@ -1244,6 +1402,7 @@
       if ('serviceWorker' in navigator) {
         try { await navigator.serviceWorker.register('./sw.js'); } catch (e) { console.warn('SW:', e); }
       }
+      await ensurePersistentStorage(false);
 
       const [booksResp, proyResp] = await Promise.all([
         fetch('./data/books.json'),
@@ -1262,12 +1421,25 @@
       }
 
       await refreshCachedUrls();
+      detectUnexpectedStorageWipe();
       renderBooksGrid();
       renderProjectsDropdown();
       populateQuickDrawerProjects();
       setupDrawingCanvas();
       setupFloatingPanelControls();
       setupKeyboardAndSwipe();
+      // Migrar en segundo plano cualquier página vieja en CacheStorage hacia la bóveda permanente IndexedDB
+      migrateLegacyCacheToIDB();
+
+      // Atajo oculto docente: Ctrl + Shift + D abre el panel de caché offline
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'd') {
+          e.preventDefault();
+          const modal = document.getElementById('offlineVaultModal');
+          if (modal && modal.classList.contains('open')) closeOfflineVaultModal();
+          else openOfflineVaultModal();
+        }
+      });
 
       // Desactivar menú contextual (clic derecho y toque prolongado en pantalla táctil)
       document.addEventListener('contextmenu', (e) => {
@@ -1286,32 +1458,193 @@
       handleDeepLink();
     }
 
-    /* ================= CACHE HELPERS ================= */
-    async function refreshCachedUrls() {
-      state.cachedUrls.clear();
-      if (!('caches' in window)) return;
+    /* ================= BÓVEDA PERMANENTE INDEXEDDB + CACHE HELPERS ================= */
+    function normalizeAssetKey(urlOrPath) {
       try {
-        const cache = await caches.open(PAGES_CACHE_NAME);
-        const keys = await cache.keys();
-        keys.forEach(req => {
-          const u = new URL(req.url);
-          state.cachedUrls.add(u.pathname);
+        const pathname = typeof urlOrPath === 'string' && !urlOrPath.startsWith('http')
+          ? urlOrPath.split('?')[0].split('#')[0]
+          : new URL(urlOrPath, window.location.href).pathname;
+        const m = pathname.match(/((?:books|imprimibles|otros-recursos)\/.+)$/);
+        return m ? decodeURIComponent(m[1]) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function openVaultDB() {
+      if (!('indexedDB' in window)) return Promise.resolve(null);
+      if (vaultDbPromise) return vaultDbPromise;
+      vaultDbPromise = new Promise((resolve) => {
+        try {
+          const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(IDB_STORE)) {
+              db.createObjectStore(IDB_STORE, { keyPath: 'key' });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => { vaultDbPromise = null; resolve(null); };
+        } catch (e) {
+          vaultDbPromise = null;
+          resolve(null);
+        }
+      });
+      return vaultDbPromise;
+    }
+
+    async function idbGetAllKeys() {
+      const db = await openVaultDB();
+      if (!db) return [];
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).getAllKeys();
+          req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
+          req.onerror = () => resolve([]);
+        } catch (e) {
+          resolve([]);
+        }
+      });
+    }
+
+    async function idbGetPageRecord(key) {
+      const db = await openVaultDB();
+      if (!db || !key) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).get(key);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+
+    async function idbPutPage(key, blob, contentType) {
+      const db = await openVaultDB();
+      if (!db || !key || !blob || blob.size < 100) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put({
+            key,
+            blob,
+            contentType: contentType || blob.type || 'image/webp',
+            savedAt: Date.now()
+          });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+          tx.onabort = () => resolve(false);
+        } catch (e) {
+          resolve(false);
+        }
+      });
+    }
+
+    async function ensurePersistentStorage(forceRequest = false) {
+      if (!navigator.storage) return false;
+      try {
+        if (typeof navigator.storage.persisted === 'function') {
+          let isPersisted = await navigator.storage.persisted();
+          if (!isPersisted && typeof navigator.storage.persist === 'function') {
+            isPersisted = await navigator.storage.persist();
+          }
+          state.storagePersisted = Boolean(isPersisted);
+        }
+        if (typeof navigator.storage.estimate === 'function') {
+          state.storageEstimate = await navigator.storage.estimate();
+        }
+        if (forceRequest) renderOfflineVaultModal();
+        return Boolean(state.storagePersisted);
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function detectUnexpectedStorageWipe() {
+      try {
+        const prev = parseInt(localStorage.getItem(VAULT_COUNT_META_KEY) || '0', 10);
+        state.storageWipedNotice = prev >= 20 && state.cachedUrls.size === 0;
+      } catch (e) {
+        state.storageWipedNotice = false;
+      }
+    }
+
+    function persistVaultCountMarker() {
+      try {
+        if (state.cachedUrls.size > 0) {
+          localStorage.setItem(VAULT_COUNT_META_KEY, String(state.cachedUrls.size));
+          state.storageWipedNotice = false;
+        }
+      } catch (e) {}
+    }
+
+    async function refreshCachedUrls(alsoRefreshEstimate = false) {
+      state.cachedUrls.clear();
+      // 1. Leer bóveda permanente IndexedDB (sobrevive limpiezas de caché temporal y reinicios)
+      try {
+        const idbKeys = await idbGetAllKeys();
+        idbKeys.forEach(k => {
+          const norm = normalizeAssetKey(String(k));
+          if (norm) state.cachedUrls.add(norm);
         });
       } catch (e) {}
+
+      // 2. Respaldo compatible: sumar llaves previas en CacheStorage y migrar suavemente si faltan en IDB
+      if ('caches' in window) {
+        try {
+          const cache = await caches.open(PAGES_CACHE_NAME);
+          const keys = await cache.keys();
+          keys.forEach(req => {
+            const norm = normalizeAssetKey(req.url);
+            if (norm) state.cachedUrls.add(norm);
+          });
+        } catch (e) {}
+      }
+
+      if (alsoRefreshEstimate && navigator.storage && typeof navigator.storage.estimate === 'function') {
+        try { state.storageEstimate = await navigator.storage.estimate(); } catch (e) {}
+      }
+      persistVaultCountMarker();
       updateCacheIndicators();
+      if (document.getElementById('offlineVaultModal')?.classList.contains('open')) {
+        renderOfflineVaultModal();
+      }
     }
 
     function countBookCached(book) {
-      const prefix = `/books/${book.id}/p`;
+      const prefix = `books/${book.id}/p`;
       let c = 0;
-      state.cachedUrls.forEach(p => { if (p.includes(prefix)) c++; });
+      state.cachedUrls.forEach(p => { if (p.startsWith(prefix)) c++; });
       return c;
+    }
+
+    function getAllLibraryUrls() {
+      const urls = [];
+      state.books.forEach(book => {
+        if (book.cover) urls.push(book.cover);
+        for (let p = 1; p <= book.totalPdfPages; p++) {
+          urls.push(bookPageUrl(book, p));
+        }
+      });
+      state.proyectos.forEach(proj => {
+        (proj.imprimibles || []).forEach(imp => (imp.pages || []).forEach(u => urls.push(u)));
+        (proj.otrosRecursos || []).forEach(rec => (rec.pages || []).forEach(u => urls.push(u)));
+      });
+      return [...new Set(urls.map(u => normalizeAssetKey(u)).filter(Boolean))];
     }
 
     function updateCacheIndicators() {
       const pill = document.getElementById('globalCachePill');
       if (pill) {
-        pill.textContent = `⚡ Caché offline: ${state.cachedUrls.size} páginas guardadas en este equipo`;
+        const lockIcon = state.storagePersisted ? '🔒' : '⚡';
+        const totalLib = getAllLibraryUrls().length;
+        pill.textContent = totalLib > 0
+          ? `${lockIcon} Caché offline: ${state.cachedUrls.size} / ${totalLib} páginas guardadas`
+          : `${lockIcon} Caché offline: ${state.cachedUrls.size} páginas guardadas`;
       }
       state.books.forEach(book => {
         const el = document.getElementById(`offline-badge-${book.id}`);
@@ -1330,53 +1663,349 @@
       });
     }
 
+    let legacyMigrationStarted = false;
+    async function migrateLegacyCacheToIDB() {
+      if (legacyMigrationStarted || !('caches' in window) || !('indexedDB' in window)) return;
+      legacyMigrationStarted = true;
+      try {
+        const idbSet = new Set((await idbGetAllKeys()).map(k => normalizeAssetKey(String(k))).filter(Boolean));
+        const cache = await caches.open(PAGES_CACHE_NAME);
+        const reqs = await cache.keys();
+        const pending = [];
+        for (const req of reqs) {
+          const norm = normalizeAssetKey(req.url);
+          if (norm && !idbSet.has(norm)) pending.push({ req, norm });
+        }
+        if (pending.length === 0) return;
+        let idx = 0;
+        const worker = async () => {
+          while (idx < pending.length) {
+            const item = pending[idx++];
+            try {
+              const resp = await cache.match(item.req);
+              if (!resp || !resp.ok) continue;
+              const ct = resp.headers.get('Content-Type') || 'image/webp';
+              const blob = await resp.blob();
+              if (blob && blob.size > 100) {
+                await idbPutPage(item.norm, blob, ct);
+                state.cachedUrls.add(item.norm);
+              }
+            } catch (e) {}
+          }
+        };
+        await Promise.all([worker(), worker(), worker()]);
+        persistVaultCountMarker();
+        updateCacheIndicators();
+      } catch (e) {}
+    }
+
+    async function fetchAndStoreSingleAsset(relKey) {
+      const maxAttempts = 4;
+      for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+        if (state.cancelDownload) return false;
+        try {
+          const fetchUrl = attempt >= 2 ? `${relKey}?ltg_dl=reload` : `${relKey}?ltg_dl=1`;
+          const resp = await fetch(fetchUrl, {
+            cache: attempt >= 2 ? 'reload' : 'default'
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const ct = (resp.headers.get('Content-Type') || '').toLowerCase();
+          if (ct.includes('text/html')) throw new Error('HTML fallback');
+          const blob = await resp.blob();
+          if (!blob || blob.size < 100) throw new Error('Empty blob');
+
+          // Guardar en la bóveda permanente IndexedDB (y en CacheStorage solo si IDB no está disponible)
+          let saved = await idbPutPage(relKey, blob, ct || 'image/webp');
+          if (!saved && 'caches' in window) {
+            const cache = await caches.open(PAGES_CACHE_NAME);
+            await cache.put(relKey, new Response(blob, {
+              status: 200,
+              headers: { 'Content-Type': ct || 'image/webp' }
+            }));
+            saved = true;
+          }
+          if (saved) {
+            state.cachedUrls.add(relKey);
+            return true;
+          }
+        } catch (e) {
+          if (attempt < maxAttempts) {
+            await new Promise(r => setTimeout(r, 400 * attempt * attempt));
+          }
+        }
+      }
+      return false;
+    }
+
     async function cacheUrlList(urls, label) {
-      if (!('caches' in window)) {
-        alert('Tu navegador no soporta almacenamiento en caché offline.');
+      if (!('indexedDB' in window) && !('caches' in window)) {
+        alert('Tu navegador no soporta almacenamiento offline.');
         return;
       }
+      if (state.isDownloading) {
+        alert('Ya hay una descarga offline en curso. Espera a que termine o cancélala primero.');
+        return;
+      }
+      state.isDownloading = true;
       state.cancelDownload = false;
+      state.lastFailedUrls = [];
+      state.lastFailedLabel = label;
+
+      await ensurePersistentStorage(false);
+      await refreshCachedUrls();
+
       const banner = document.getElementById('cacheBanner');
       const txt = document.getElementById('cacheBannerText');
       const fill = document.getElementById('cacheProgressFill');
+      const retryBtn = document.getElementById('btnRetryFailedCache');
+      const cancelBtn = document.getElementById('btnCancelCache');
+      if (retryBtn) retryBtn.style.display = 'none';
+      if (cancelBtn) cancelBtn.style.display = 'inline-flex';
       banner.classList.add('visible');
 
-      const cache = await caches.open(PAGES_CACHE_NAME);
-      const uniqueUrls = [...new Set(urls)];
-      let done = 0;
-      const total = uniqueUrls.length;
-      const CONCURRENCY = 6;
-      let idx = 0;
+      const uniqueKeys = [...new Set(urls.map(u => normalizeAssetKey(u)).filter(Boolean))];
+      const total = uniqueKeys.length;
+      const missing = uniqueKeys.filter(k => !state.cachedUrls.has(k));
+      let done = total - missing.length;
+      let failed = [];
 
-      async function worker() {
-        while (idx < total && !state.cancelDownload) {
-          const u = uniqueUrls[idx++];
-          try {
-            const already = await cache.match(u);
-            if (!already) {
-              const resp = await fetch(u);
-              if (resp.ok) await cache.put(u, resp);
+      const updateBar = (extra = '') => {
+        const pct = total > 0 ? Math.round((done / total) * 100) : 100;
+        fill.style.width = `${pct}%`;
+        txt.textContent = `${label}: ${done}/${total} páginas (${pct}%)${extra}`;
+      };
+      updateBar();
+
+      async function runBatch(queue, concurrency, passLabel = '') {
+        let idx = 0;
+        const passFailed = [];
+        async function worker() {
+          while (idx < queue.length && !state.cancelDownload) {
+            const key = queue[idx++];
+            const ok = await fetchAndStoreSingleAsset(key);
+            if (ok) {
+              done++;
+            } else if (!state.cancelDownload) {
+              passFailed.push(key);
             }
-          } catch (e) {}
-          done++;
-          const pct = Math.round((done / total) * 100);
-          fill.style.width = `${pct}%`;
-          txt.textContent = `${label}: ${done}/${total} páginas (${pct}%)`;
+            updateBar(passLabel);
+          }
+        }
+        await Promise.all(Array.from({ length: Math.min(concurrency, Math.max(1, queue.length)) }, () => worker()));
+        return passFailed;
+      }
+
+      if (missing.length > 0) {
+        failed = await runBatch(missing, 4, '');
+        // Segunda pasada automática más suave para cualquier página que haya fallado por microcorte
+        if (failed.length > 0 && !state.cancelDownload) {
+          await new Promise(r => setTimeout(r, 1200));
+          failed = await runBatch(failed, 2, ` · reintentando ${failed.length} pendientes`);
         }
       }
 
-      await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()));
-      await refreshCachedUrls();
+      state.isDownloading = false;
+      await refreshCachedUrls(true);
 
       if (state.cancelDownload) {
-        txt.textContent = `Descarga pausada (${done}/${total} guardadas). Puedes reanudarla cuando gustes.`;
+        txt.textContent = `⏸️ Descarga pausada (${done}/${total} guardadas en bóveda permanente). Puedes reanudarla cuando gustes.`;
+        setTimeout(() => { if (!state.isDownloading) banner.classList.remove('visible'); }, 4500);
+      } else if (failed.length > 0) {
+        state.lastFailedUrls = failed;
+        txt.textContent = `⚠️ ${label}: ${done}/${total} guardadas · ${failed.length} no pudieron descargarse por red.`;
+        if (retryBtn) {
+          retryBtn.textContent = `🔄 Reintentar ${failed.length} faltantes`;
+          retryBtn.style.display = 'inline-flex';
+        }
       } else {
-        txt.textContent = `✅ ¡Listo! ${label} guardado sin internet (${total} páginas en caché).`;
+        txt.textContent = `✅ ¡Listo! ${label} guardado permanentemente (${done}/${total} páginas en este equipo).`;
+        setTimeout(() => { if (!state.isDownloading && state.lastFailedUrls.length === 0) banner.classList.remove('visible'); }, 4500);
       }
-      setTimeout(() => { banner.classList.remove('visible'); }, 3500);
+    }
+
+    function retryLastFailedUrls() {
+      if (state.lastFailedUrls.length === 0) return;
+      const toRetry = [...state.lastFailedUrls];
+      const lbl = state.lastFailedLabel || 'Páginas faltantes';
+      cacheUrlList(toRetry, lbl);
     }
 
     function cancelCacheDownload() { state.cancelDownload = true; }
+
+    /* ================= PANEL OCULTO DOCENTE (3 TOQUES EN PILL O CTRL+SHIFT+D) ================= */
+    let cachePillTapTimes = [];
+    function handleCachePillTap() {
+      const now = Date.now();
+      cachePillTapTimes = cachePillTapTimes.filter(t => now - t < 950);
+      cachePillTapTimes.push(now);
+      if (cachePillTapTimes.length >= 3) {
+        cachePillTapTimes = [];
+        openOfflineVaultModal();
+      }
+    }
+
+    async function openOfflineVaultModal() {
+      await ensurePersistentStorage(false);
+      await refreshCachedUrls(true);
+      renderOfflineVaultModal();
+      document.getElementById('offlineVaultModal').classList.add('open');
+    }
+
+    function closeOfflineVaultModal() {
+      const m = document.getElementById('offlineVaultModal');
+      if (m) m.classList.remove('open');
+    }
+
+    async function requestPersistFromModal() {
+      const ok = await ensurePersistentStorage(true);
+      renderOfflineVaultModal();
+      if (!ok) {
+        const alertEl = document.getElementById('vaultPersistAlert');
+        if (alertEl) {
+          alertEl.classList.add('visible');
+          alertEl.innerHTML = '⚠️ El navegador aún marca el almacenamiento como temporal. Para blindarlo al 100% al apagar la PC: <b>instala la Biblioteca como App (ícono ⊕ en la barra de direcciones)</b> o agrega <code>https://pualpls.github.io</code> en excepciones de datos de sitio (sin borrar datos al cerrar el navegador).';
+        }
+      }
+    }
+
+    async function triggerPwaInstall() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (e) {}
+      deferredInstallPrompt = null;
+      const btn = document.getElementById('btnVaultInstallPwa');
+      if (btn) btn.style.display = 'none';
+      await ensurePersistentStorage(true);
+    }
+
+    function renderOfflineVaultModal() {
+      const persistEl = document.getElementById('vaultPersistVal');
+      const countEl = document.getElementById('vaultTotalCountVal');
+      const quotaEl = document.getElementById('vaultQuotaVal');
+      const alertEl = document.getElementById('vaultPersistAlert');
+      const listEl = document.getElementById('vaultBookList');
+      const persistBtn = document.getElementById('btnVaultRequestPersist');
+
+      const allUrls = getAllLibraryUrls();
+      const missingCount = allUrls.filter(k => !state.cachedUrls.has(k)).length;
+      const savedCount = allUrls.length - missingCount;
+
+      if (persistEl) {
+        persistEl.textContent = state.storagePersisted
+          ? '🔒 Protegido (permanente)'
+          : '⚠️ Temporal (revisar navegador)';
+        persistEl.style.color = state.storagePersisted ? '#6ee7b7' : '#fde68a';
+      }
+      if (persistBtn) {
+        persistBtn.style.display = state.storagePersisted ? 'none' : 'inline-flex';
+      }
+      if (countEl) {
+        countEl.textContent = `${savedCount} / ${allUrls.length} archivos`;
+      }
+      if (quotaEl) {
+        const est = state.storageEstimate;
+        if (est && typeof est.usage === 'number') {
+          const usedMB = (est.usage / (1024 * 1024)).toFixed(1);
+          const quotaGB = est.quota ? (est.quota / (1024 * 1024 * 1024)).toFixed(1) : '?';
+          quotaEl.textContent = `${usedMB} MB usados (${quotaGB} GB disp.)`;
+        } else {
+          quotaEl.textContent = 'Bóveda IndexedDB activa';
+        }
+      }
+      if (alertEl) {
+        if (state.storageWipedNotice) {
+          alertEl.classList.add('visible');
+          alertEl.innerHTML = '⚠️ <b>Aviso:</b> Tu navegador borró los datos de sitio al cerrar/apagar la PC (perfil invitado o limpieza automática al salir). Instala esta página como <b>App (PWA)</b> o desactiva <i>"Borrar datos de sitios al cerrar"</i> para conservar los libros sin volver a descargarlos.';
+        } else if (!state.storagePersisted) {
+          alertEl.classList.add('visible');
+          alertEl.innerHTML = '💡 <b>Consejo para que nunca se borre al apagar la PC:</b> Ya guardamos los libros en bóveda permanente (IndexedDB). Pulsa <b>🔒 Proteger almacenamiento</b> o instala la Biblioteca como App desde la barra de direcciones (⊕) para que Chrome/Edge jamás borre el caché.';
+        } else {
+          alertEl.classList.remove('visible');
+        }
+      }
+
+      const allBtn = document.getElementById('btnVaultDownloadAll');
+      if (allBtn) {
+        allBtn.textContent = missingCount === 0
+          ? '✅ Toda la biblioteca guardada (100%)'
+          : '⬇️ Descargar TODOS los libros y recursos de una';
+      }
+
+      const repairBtn = document.getElementById('btnVaultRepairMissing');
+      if (repairBtn) {
+        repairBtn.textContent = missingCount > 0
+          ? `🔄 Completar ${missingCount} archivos faltantes`
+          : '✅ Todo completo (0 faltantes)';
+        repairBtn.style.display = (savedCount > 0 && missingCount > 0) ? 'inline-flex' : 'none';
+      }
+
+      if (listEl) {
+        const rows = state.books.map(book => {
+          const n = countBookCached(book);
+          const faltan = Math.max(0, book.totalPdfPages - n);
+          const pill = faltan === 0
+            ? `<span class="vault-pill-ok">✓ ${n}/${book.totalPdfPages} completo</span>`
+            : `<span class="vault-pill-warn">Faltan ${faltan} (${n}/${book.totalPdfPages})</span>`;
+          return `
+            <div class="vault-book-row">
+              <div class="vault-book-meta">
+                <strong>${book.title}</strong>
+                ${pill}
+              </div>
+              ${faltan > 0 ? `<button type="button" class="btn btn-sm" onclick="closeOfflineVaultModal(); cacheBook('${book.id}')">⬇️ Completar</button>` : '<span style="color:#6ee7b7; font-size:0.82rem; font-weight:700;">Listo</span>'}
+            </div>
+          `;
+        });
+        const extraUrls = [];
+        state.proyectos.forEach(proj => {
+          (proj.imprimibles || []).forEach(imp => (imp.pages || []).forEach(u => extraUrls.push(u)));
+          (proj.otrosRecursos || []).forEach(rec => (rec.pages || []).forEach(u => extraUrls.push(u)));
+        });
+        const extraNorm = [...new Set(extraUrls.map(u => normalizeAssetKey(u)).filter(Boolean))];
+        if (extraNorm.length > 0) {
+          const extraSaved = extraNorm.filter(k => state.cachedUrls.has(k)).length;
+          const extraMissing = extraNorm.length - extraSaved;
+          const extraPill = extraMissing === 0
+            ? `<span class="vault-pill-ok">✓ ${extraSaved}/${extraNorm.length} completo</span>`
+            : `<span class="vault-pill-warn">Faltan ${extraMissing} (${extraSaved}/${extraNorm.length})</span>`;
+          rows.push(`
+            <div class="vault-book-row">
+              <div class="vault-book-meta">
+                <strong>Imprimibles y Otros Recursos de Proyectos</strong>
+                ${extraPill}
+              </div>
+              ${extraMissing > 0 ? `<button type="button" class="btn btn-sm" onclick="closeOfflineVaultModal(); cacheAllExtras()">⬇️ Completar</button>` : '<span style="color:#6ee7b7; font-size:0.82rem; font-weight:700;">Listo</span>'}
+            </div>
+          `);
+        }
+        listEl.innerHTML = rows.join('');
+      }
+    }
+
+    function cacheAllExtras() {
+      const extraUrls = [];
+      state.proyectos.forEach(proj => {
+        (proj.imprimibles || []).forEach(imp => (imp.pages || []).forEach(u => extraUrls.push(u)));
+        (proj.otrosRecursos || []).forEach(rec => (rec.pages || []).forEach(u => extraUrls.push(u)));
+      });
+      cacheUrlList(extraUrls, 'Imprimibles y Otros Recursos');
+    }
+
+    function cacheAllLibrary() {
+      closeOfflineVaultModal();
+      const allUrls = getAllLibraryUrls();
+      cacheUrlList(allUrls, 'Biblioteca completa (7 Libros SEP + Imprimibles + Otros Recursos)');
+    }
+
+    function cacheMissingLibrary() {
+      closeOfflineVaultModal();
+      const missing = getAllLibraryUrls().filter(k => !state.cachedUrls.has(k));
+      if (missing.length === 0) {
+        alert('✅ Todos los libros y recursos ya están 100% guardados en este equipo.');
+        return;
+      }
+      cacheUrlList(missing, `Completar páginas faltantes (${missing.length})`);
+    }
 
     function bookPageUrl(book, pdfPage) {
       return book.pagePattern.replace('{num}', String(pdfPage).padStart(3, '0'));
@@ -1881,20 +2510,44 @@
         }
       };
 
-      imgLeft.onload = onLoaded;
-      imgLeft.onerror = onLoaded;
-      imgLeft.src = getUrl(pages[0]);
+      function assignPageImg(imgEl, relUrl) {
+        if (imgEl.dataset.blobUrl) {
+          try { URL.revokeObjectURL(imgEl.dataset.blobUrl); } catch (e) {}
+          delete imgEl.dataset.blobUrl;
+        }
+        let triedVault = false;
+        imgEl.onload = onLoaded;
+        imgEl.onerror = async () => {
+          if (!triedVault) {
+            triedVault = true;
+            const key = normalizeAssetKey(relUrl);
+            const rec = await idbGetPageRecord(key);
+            if (rec && rec.blob && rec.blob.size > 100) {
+              const objUrl = URL.createObjectURL(rec.blob);
+              imgEl.dataset.blobUrl = objUrl;
+              imgEl.src = objUrl;
+              return;
+            }
+          }
+          onLoaded();
+        };
+        imgEl.src = relUrl;
+      }
+
+      assignPageImg(imgLeft, getUrl(pages[0]));
       tagLeft.textContent = formatBookPageLabel(pages[0]);
       slotLeft.style.display = 'flex';
 
       if (!isSingle) {
-        imgRight.onload = onLoaded;
-        imgRight.onerror = onLoaded;
-        imgRight.src = getUrl(pages[1]);
+        assignPageImg(imgRight, getUrl(pages[1]));
         tagRight.textContent = formatBookPageLabel(pages[1]);
         slotRight.style.display = 'flex';
       } else {
         slotRight.style.display = 'none';
+        if (imgRight.dataset.blobUrl) {
+          try { URL.revokeObjectURL(imgRight.dataset.blobUrl); } catch (e) {}
+          delete imgRight.dataset.blobUrl;
+        }
         imgRight.removeAttribute('src');
       }
 
