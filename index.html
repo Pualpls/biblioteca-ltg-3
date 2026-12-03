@@ -1293,11 +1293,11 @@
       <div class="vault-alert" id="vaultPersistAlert"></div>
 
       <div class="vault-actions-row">
-        <button type="button" class="btn btn-green btn-sm" id="btnVaultDownloadAll" onclick="cacheAllLibrary()">
-          ⬇️ Descargar TODOS los libros y recursos de una
+        <button type="button" class="btn btn-green btn-sm" id="btnVaultDownloadAll" onclick="cacheAllLtgBooks()">
+          ⬇️ Descargar TODOS los LTG de una (7 libros)
         </button>
-        <button type="button" class="btn btn-primary btn-sm" id="btnVaultRepairMissing" onclick="cacheMissingLibrary()">
-          🔄 Completar páginas faltantes
+        <button type="button" class="btn btn-primary btn-sm" id="btnVaultRepairMissing" onclick="cacheMissingLtgBooks()">
+          🔄 Completar páginas LTG faltantes
         </button>
         <button type="button" class="btn btn-sm" id="btnVaultRequestPersist" onclick="requestPersistFromModal()">
           🔒 Proteger almacenamiento
@@ -1622,7 +1622,7 @@
       return c;
     }
 
-    function getAllLibraryUrls() {
+    function getAllLtgUrls() {
       const urls = [];
       state.books.forEach(book => {
         if (book.cover) urls.push(book.cover);
@@ -1630,20 +1630,26 @@
           urls.push(bookPageUrl(book, p));
         }
       });
-      state.proyectos.forEach(proj => {
-        (proj.imprimibles || []).forEach(imp => (imp.pages || []).forEach(u => urls.push(u)));
-        (proj.otrosRecursos || []).forEach(rec => (rec.pages || []).forEach(u => urls.push(u)));
-      });
       return [...new Set(urls.map(u => normalizeAssetKey(u)).filter(Boolean))];
+    }
+
+    function getLtgPageStats() {
+      let savedPages = 0;
+      let totalPages = 0;
+      state.books.forEach(book => {
+        savedPages += countBookCached(book);
+        totalPages += book.totalPdfPages;
+      });
+      return { savedPages, totalPages, missingPages: Math.max(0, totalPages - savedPages) };
     }
 
     function updateCacheIndicators() {
       const pill = document.getElementById('globalCachePill');
       if (pill) {
         const lockIcon = state.storagePersisted ? '🔒' : '⚡';
-        const totalLib = getAllLibraryUrls().length;
-        pill.textContent = totalLib > 0
-          ? `${lockIcon} Caché offline: ${state.cachedUrls.size} / ${totalLib} páginas guardadas`
+        const { savedPages, totalPages } = getLtgPageStats();
+        pill.textContent = totalPages > 0
+          ? `${lockIcon} Caché offline: ${savedPages} / ${totalPages} págs. LTG`
           : `${lockIcon} Caché offline: ${state.cachedUrls.size} páginas guardadas`;
       }
       state.books.forEach(book => {
@@ -1886,9 +1892,9 @@
       const listEl = document.getElementById('vaultBookList');
       const persistBtn = document.getElementById('btnVaultRequestPersist');
 
-      const allUrls = getAllLibraryUrls();
-      const missingCount = allUrls.filter(k => !state.cachedUrls.has(k)).length;
-      const savedCount = allUrls.length - missingCount;
+      const { savedPages, totalPages, missingPages } = getLtgPageStats();
+      const ltgUrls = getAllLtgUrls();
+      const missingLtgFiles = ltgUrls.filter(k => !state.cachedUrls.has(k)).length;
 
       if (persistEl) {
         persistEl.textContent = state.storagePersisted
@@ -1900,7 +1906,7 @@
         persistBtn.style.display = state.storagePersisted ? 'none' : 'inline-flex';
       }
       if (countEl) {
-        countEl.textContent = `${savedCount} / ${allUrls.length} archivos`;
+        countEl.textContent = `${savedPages} / ${totalPages} págs. LTG`;
       }
       if (quotaEl) {
         const est = state.storageEstimate;
@@ -1926,17 +1932,17 @@
 
       const allBtn = document.getElementById('btnVaultDownloadAll');
       if (allBtn) {
-        allBtn.textContent = missingCount === 0
-          ? '✅ Toda la biblioteca guardada (100%)'
-          : '⬇️ Descargar TODOS los libros y recursos de una';
+        allBtn.textContent = missingLtgFiles === 0
+          ? '✅ Todos los LTG guardados (100%)'
+          : '⬇️ Descargar TODOS los LTG de una (7 libros)';
       }
 
       const repairBtn = document.getElementById('btnVaultRepairMissing');
       if (repairBtn) {
-        repairBtn.textContent = missingCount > 0
-          ? `🔄 Completar ${missingCount} archivos faltantes`
-          : '✅ Todo completo (0 faltantes)';
-        repairBtn.style.display = (savedCount > 0 && missingCount > 0) ? 'inline-flex' : 'none';
+        repairBtn.textContent = missingPages > 0
+          ? `🔄 Completar ${missingPages} págs. LTG faltantes`
+          : '✅ LTG completos (0 faltantes)';
+        repairBtn.style.display = (savedPages > 0 && missingLtgFiles > 0) ? 'inline-flex' : 'none';
       }
 
       if (listEl) {
@@ -1956,55 +1962,24 @@
             </div>
           `;
         });
-        const extraUrls = [];
-        state.proyectos.forEach(proj => {
-          (proj.imprimibles || []).forEach(imp => (imp.pages || []).forEach(u => extraUrls.push(u)));
-          (proj.otrosRecursos || []).forEach(rec => (rec.pages || []).forEach(u => extraUrls.push(u)));
-        });
-        const extraNorm = [...new Set(extraUrls.map(u => normalizeAssetKey(u)).filter(Boolean))];
-        if (extraNorm.length > 0) {
-          const extraSaved = extraNorm.filter(k => state.cachedUrls.has(k)).length;
-          const extraMissing = extraNorm.length - extraSaved;
-          const extraPill = extraMissing === 0
-            ? `<span class="vault-pill-ok">✓ ${extraSaved}/${extraNorm.length} completo</span>`
-            : `<span class="vault-pill-warn">Faltan ${extraMissing} (${extraSaved}/${extraNorm.length})</span>`;
-          rows.push(`
-            <div class="vault-book-row">
-              <div class="vault-book-meta">
-                <strong>Imprimibles y Otros Recursos de Proyectos</strong>
-                ${extraPill}
-              </div>
-              ${extraMissing > 0 ? `<button type="button" class="btn btn-sm" onclick="closeOfflineVaultModal(); cacheAllExtras()">⬇️ Completar</button>` : '<span style="color:#6ee7b7; font-size:0.82rem; font-weight:700;">Listo</span>'}
-            </div>
-          `);
-        }
         listEl.innerHTML = rows.join('');
       }
     }
 
-    function cacheAllExtras() {
-      const extraUrls = [];
-      state.proyectos.forEach(proj => {
-        (proj.imprimibles || []).forEach(imp => (imp.pages || []).forEach(u => extraUrls.push(u)));
-        (proj.otrosRecursos || []).forEach(rec => (rec.pages || []).forEach(u => extraUrls.push(u)));
-      });
-      cacheUrlList(extraUrls, 'Imprimibles y Otros Recursos');
+    function cacheAllLtgBooks() {
+      closeOfflineVaultModal();
+      const ltgUrls = getAllLtgUrls();
+      cacheUrlList(ltgUrls, 'Todos los Libros de Texto Gratuitos (7 LTG)');
     }
 
-    function cacheAllLibrary() {
+    function cacheMissingLtgBooks() {
       closeOfflineVaultModal();
-      const allUrls = getAllLibraryUrls();
-      cacheUrlList(allUrls, 'Biblioteca completa (7 Libros SEP + Imprimibles + Otros Recursos)');
-    }
-
-    function cacheMissingLibrary() {
-      closeOfflineVaultModal();
-      const missing = getAllLibraryUrls().filter(k => !state.cachedUrls.has(k));
+      const missing = getAllLtgUrls().filter(k => !state.cachedUrls.has(k));
       if (missing.length === 0) {
-        alert('✅ Todos los libros y recursos ya están 100% guardados en este equipo.');
+        alert('✅ Los 7 Libros de Texto Gratuitos ya están 100% guardados en este equipo.');
         return;
       }
-      cacheUrlList(missing, `Completar páginas faltantes (${missing.length})`);
+      cacheUrlList(missing, `Completar páginas LTG faltantes (${missing.length})`);
     }
 
     function bookPageUrl(book, pdfPage) {
