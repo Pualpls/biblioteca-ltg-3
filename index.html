@@ -1077,7 +1077,7 @@
     <header class="top-header">
       <div class="brand-col">
         <span class="school-pill">🏫 Primaria Federal "José Clemente Orozco" · 3° Grado · CCT: 14DPR0334N · Sayula, Jalisco</span>
-        <h1>📚 Biblioteca Digital LTG 3° e Imprimibles del Aula</h1>
+        <h1 id="mainPageTitle">📚 Biblioteca Digital LTG 3° · Libros SEP</h1>
       </div>
       <div class="header-actions">
         <a class="btn btn-ghost" href="https://pualpls.github.io/juegos-interactivos/">
@@ -1109,7 +1109,7 @@
             <span id="projectsArrow">▾</span>
           </button>
           <div class="dropdown-panel" id="projectsDropdownPanel" role="menu">
-            <div class="dropdown-header">📁 Elegir Proyecto (LTG SEP, imprimibles y otros recursos)</div>
+            <div class="dropdown-header" id="projectsDropdownHeader">📁 Elegir Proyecto (Páginas de Libros SEP)</div>
             <div id="projectsDropdownList"></div>
           </div>
         </div>
@@ -2025,13 +2025,33 @@
     }
 
     /* ================= HOME NAVIGATION ================= */
+    function applyAppSectionMode(isRecursosMode) {
+      const tabLibros = document.getElementById('tabLibros');
+      const titleEl = document.getElementById('mainPageTitle');
+      const ddHeader = document.getElementById('projectsDropdownHeader');
+      if (tabLibros) tabLibros.style.display = isRecursosMode ? 'none' : 'inline-flex';
+      if (titleEl) {
+        titleEl.textContent = isRecursosMode
+          ? '📄 Imprimibles y Proyectables del Aula'
+          : '📚 Biblioteca Digital LTG 3° · Libros SEP';
+      }
+      if (ddHeader) {
+        ddHeader.textContent = isRecursosMode
+          ? '📁 Elegir Proyecto (Imprimibles y Otros Recursos)'
+          : '📁 Elegir Proyecto (Páginas de Libros SEP)';
+      }
+    }
+
     function showBooksView() {
       closeProjectsDropdown();
+      state.projectSubtab = 'paginas';
+      applyAppSectionMode(false);
       document.getElementById('tabLibros').classList.add('active');
       document.getElementById('btnProjectsDropdown').classList.remove('active');
       document.getElementById('btnProjectsLabel').textContent = '📁 Proyectos';
       document.getElementById('panelLibros').classList.add('active');
       document.getElementById('panelProyecto').classList.remove('active');
+      renderProjectsDropdown();
     }
 
     function toggleProjectsDropdown(evt) {
@@ -2073,6 +2093,7 @@
     function switchProjectSubtab(subtab) {
       state.projectSubtab = subtab;
       const isLibrosMode = (subtab === 'paginas');
+      applyAppSectionMode(!isLibrosMode);
       const subtabsRow = document.getElementById('subtabsRow');
       if (subtabsRow) subtabsRow.style.display = isLibrosMode ? 'none' : 'flex';
 
@@ -2092,20 +2113,24 @@
           subEl.textContent = 'Imprimibles proyectables y otros recursos visuales de apoyo para el aula.';
         }
       }
+      renderProjectsDropdown();
     }
 
     /* ================= HOME RENDERING ================= */
     function renderProjectsDropdown() {
       const list = document.getElementById('projectsDropdownList');
+      const isRecursosMode = (state.projectSubtab === 'imprimibles' || state.projectSubtab === 'otros');
       list.innerHTML = state.proyectos.map(p => {
         const isSel = p.id === state.selectedProjectId && document.getElementById('panelProyecto').classList.contains('active');
         const nPags = (p.selecciones || []).length;
         const nImp = (p.imprimibles || []).length;
         const nOtros = (p.otrosRecursos || []).length;
-        const extras = [`${nPags} lecturas SEP`, `${nImp} imprimibles`];
-        if (nOtros > 0) extras.push(`${nOtros} otros recursos`);
+        const extras = isRecursosMode
+          ? [`${nImp} imprimibles`, ...(nOtros > 0 ? [`${nOtros} otros recursos`] : [])]
+          : [`${nPags} lecturas SEP`];
+        const targetSub = isRecursosMode ? 'imprimibles' : 'paginas';
         return `
-          <button type="button" class="proj-option ${isSel ? 'selected' : ''}" onclick="selectProject('${p.id}', 'paginas')">
+          <button type="button" class="proj-option ${isSel ? 'selected' : ''}" onclick="selectProject('${p.id}', '${targetSub}')">
             <span class="proj-option-icon">${p.icono || '📁'}</span>
             <div>
               <div class="proj-option-title">Proyecto ${p.numero} · ${p.mes}</div>
