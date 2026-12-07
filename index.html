@@ -3123,12 +3123,12 @@
       if (proyecto && state.proyectosMap[proyecto]) {
         const sub = (vista === 'otros' || tab === 'otros')
           ? 'otros'
-          : ((vista === 'imprimibles' || tab === 'imprimibles') ? 'imprimibles' : 'paginas');
+          : ((vista === 'imprimibles' || tab === 'imprimibles' || vista === 'recursos' || tab === 'recursos') ? 'recursos' : 'paginas');
         selectProject(proyecto, sub);
       } else if (tab === 'proyecto' && targetProjId) {
         selectProject(targetProjId, 'paginas');
-      } else if (tab === 'imprimibles' && targetProjId) {
-        selectProject(targetProjId, 'imprimibles');
+      } else if ((tab === 'imprimibles' || tab === 'recursos') && targetProjId) {
+        selectProject(targetProjId, 'recursos');
       } else if (tab === 'otros' && targetProjId) {
         selectProject(targetProjId, 'otros');
       } else {
