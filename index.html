@@ -1139,13 +1139,13 @@
         </div>
       </div>
 
-      <div class="subtabs-row">
+      <div class="subtabs-row" id="subtabsRow">
         <div class="subtab-pills">
-          <button type="button" class="subtab-btn active" id="subtabPaginas" onclick="switchProjectSubtab('paginas')">
-            📖 Páginas de Libros SEP
+          <button type="button" class="subtab-btn active" id="subtabImprimibles" onclick="switchProjectSubtab('imprimibles')">
+            📄 Imprimibles Proyectables
           </button>
-          <button type="button" class="subtab-btn" id="subtabRecursos" onclick="switchProjectSubtab('recursos')">
-            📄 Imprimibles Proyectables y Otros Recursos
+          <button type="button" class="subtab-btn" id="subtabOtros" onclick="switchProjectSubtab('otros')">
+            🖼️ Otros Recursos
           </button>
         </div>
       </div>
@@ -1155,15 +1155,12 @@
         <div class="selection-grid" id="selectionGrid"></div>
       </div>
 
-      <div id="projRecursosWrap" style="display:none;">
-        <div class="recursos-section-block" id="projImprimiblesSection">
-          <h3 class="recursos-section-title">📄 Imprimibles Proyectables</h3>
-          <div class="impr-grid" id="imprGrid"></div>
-        </div>
-        <div class="recursos-section-block" id="projOtrosSection">
-          <h3 class="recursos-section-title">🖼️ Otros Recursos</h3>
-          <div class="impr-grid" id="otrosGrid"></div>
-        </div>
+      <div id="projImprimiblesWrap" style="display:none;">
+        <div class="impr-grid" id="imprGrid"></div>
+      </div>
+
+      <div id="projOtrosWrap" style="display:none;">
+        <div class="impr-grid" id="otrosGrid"></div>
       </div>
     </section>
   </div>
@@ -1349,7 +1346,7 @@
       proyectos: [],
       proyectosMap: {},
       selectedProjectId: null,
-      projectSubtab: 'paginas', // 'paginas' | 'recursos'
+      projectSubtab: 'paginas', // 'paginas' | 'imprimibles' | 'otros'
       activeBlockFilter: 'Todos',
       // Reader state
       mode: 'book', // 'book' | 'imprimible' | 'recurso'
@@ -2074,16 +2071,25 @@
     }
 
     function switchProjectSubtab(subtab) {
-      const normalized = (subtab === 'imprimibles' || subtab === 'otros' || subtab === 'recursos') ? 'recursos' : 'paginas';
-      state.projectSubtab = normalized;
-      document.getElementById('subtabPaginas').classList.toggle('active', normalized === 'paginas');
-      document.getElementById('subtabRecursos').classList.toggle('active', normalized === 'recursos');
-      document.getElementById('projPaginasWrap').style.display = normalized === 'paginas' ? 'block' : 'none';
-      document.getElementById('projRecursosWrap').style.display = normalized === 'recursos' ? 'block' : 'none';
-      if (subtab === 'otros') {
-        const otrosEl = document.getElementById('projOtrosSection');
-        if (otrosEl && otrosEl.style.display !== 'none') {
-          otrosEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      state.projectSubtab = subtab;
+      const isLibrosMode = (subtab === 'paginas');
+      const subtabsRow = document.getElementById('subtabsRow');
+      if (subtabsRow) subtabsRow.style.display = isLibrosMode ? 'none' : 'flex';
+
+      document.getElementById('projPaginasWrap').style.display = isLibrosMode ? 'block' : 'none';
+      document.getElementById('projImprimiblesWrap').style.display = subtab === 'imprimibles' ? 'block' : 'none';
+      document.getElementById('projOtrosWrap').style.display = subtab === 'otros' ? 'block' : 'none';
+
+      document.getElementById('subtabImprimibles').classList.toggle('active', subtab === 'imprimibles');
+      document.getElementById('subtabOtros').classList.toggle('active', subtab === 'otros');
+
+      const proj = state.proyectosMap[state.selectedProjectId];
+      if (proj) {
+        const subEl = document.getElementById('projSub');
+        if (isLibrosMode) {
+          subEl.textContent = 'Páginas oficiales de Libros SEP por sesión. Selecciona cualquier tarjeta para abrir el libro.';
+        } else {
+          subEl.textContent = 'Imprimibles proyectables y otros recursos visuales de apoyo para el aula.';
         }
       }
     }
@@ -2175,8 +2181,7 @@
 
       const imps = proj.imprimibles || [];
       const otros = proj.otrosRecursos || [];
-      document.getElementById('subtabRecursos').style.display = (imps.length > 0 || otros.length > 0) ? 'inline-block' : 'none';
-      document.getElementById('projImprimiblesSection').style.display = imps.length > 0 ? 'block' : 'none';
+      document.getElementById('subtabImprimibles').style.display = imps.length > 0 ? 'inline-block' : 'none';
       document.getElementById('imprGrid').innerHTML = imps.map((imp, idx) => `
         <div class="impr-card" onclick="openImprimible('${proj.id}', ${idx})">
           <img class="impr-thumb" src="${imp.pages[0]}" alt="${imp.title}" loading="lazy">
@@ -2188,7 +2193,7 @@
         </div>
       `).join('');
 
-      document.getElementById('projOtrosSection').style.display = otros.length > 0 ? 'block' : 'none';
+      document.getElementById('subtabOtros').style.display = otros.length > 0 ? 'inline-block' : 'none';
       document.getElementById('otrosGrid').innerHTML = otros.map((rec, idx) => `
         <div class="impr-card" onclick="openOtroRecurso('${proj.id}', ${idx})">
           <img class="impr-thumb wide" src="${rec.pages[0]}" alt="${rec.title}" loading="lazy">
@@ -3123,12 +3128,12 @@
       if (proyecto && state.proyectosMap[proyecto]) {
         const sub = (vista === 'otros' || tab === 'otros')
           ? 'otros'
-          : ((vista === 'imprimibles' || tab === 'imprimibles' || vista === 'recursos' || tab === 'recursos') ? 'recursos' : 'paginas');
+          : ((vista === 'imprimibles' || tab === 'imprimibles' || vista === 'recursos' || tab === 'recursos') ? 'imprimibles' : 'paginas');
         selectProject(proyecto, sub);
       } else if (tab === 'proyecto' && targetProjId) {
         selectProject(targetProjId, 'paginas');
       } else if ((tab === 'imprimibles' || tab === 'recursos') && targetProjId) {
-        selectProject(targetProjId, 'recursos');
+        selectProject(targetProjId, 'imprimibles');
       } else if (tab === 'otros' && targetProjId) {
         selectProject(targetProjId, 'otros');
       } else {
