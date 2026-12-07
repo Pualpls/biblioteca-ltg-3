@@ -537,6 +537,19 @@
     .book-actions { margin-top: auto; padding-top: 8px; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 
     /* IMPRIMIBLES GRID */
+    .recursos-section-block { margin-bottom: 24px; }
+    .recursos-section-block:last-child { margin-bottom: 0; }
+    .recursos-section-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin: 0 0 12px 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
     .impr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
     .impr-card {
       background: var(--bg-panel);
@@ -1131,11 +1144,8 @@
           <button type="button" class="subtab-btn active" id="subtabPaginas" onclick="switchProjectSubtab('paginas')">
             📖 Páginas de Libros SEP
           </button>
-          <button type="button" class="subtab-btn" id="subtabImprimibles" onclick="switchProjectSubtab('imprimibles')">
-            📄 Imprimibles Proyectables
-          </button>
-          <button type="button" class="subtab-btn" id="subtabOtros" onclick="switchProjectSubtab('otros')">
-            🖼️ Otros Recursos
+          <button type="button" class="subtab-btn" id="subtabRecursos" onclick="switchProjectSubtab('recursos')">
+            📄 Imprimibles Proyectables y Otros Recursos
           </button>
         </div>
       </div>
@@ -1145,12 +1155,15 @@
         <div class="selection-grid" id="selectionGrid"></div>
       </div>
 
-      <div id="projImprimiblesWrap" style="display:none;">
-        <div class="impr-grid" id="imprGrid"></div>
-      </div>
-
-      <div id="projOtrosWrap" style="display:none;">
-        <div class="impr-grid" id="otrosGrid"></div>
+      <div id="projRecursosWrap" style="display:none;">
+        <div class="recursos-section-block" id="projImprimiblesSection">
+          <h3 class="recursos-section-title">📄 Imprimibles Proyectables</h3>
+          <div class="impr-grid" id="imprGrid"></div>
+        </div>
+        <div class="recursos-section-block" id="projOtrosSection">
+          <h3 class="recursos-section-title">🖼️ Otros Recursos</h3>
+          <div class="impr-grid" id="otrosGrid"></div>
+        </div>
       </div>
     </section>
   </div>
@@ -1336,7 +1349,7 @@
       proyectos: [],
       proyectosMap: {},
       selectedProjectId: null,
-      projectSubtab: 'paginas', // 'paginas' | 'imprimibles' | 'otros'
+      projectSubtab: 'paginas', // 'paginas' | 'recursos'
       activeBlockFilter: 'Todos',
       // Reader state
       mode: 'book', // 'book' | 'imprimible' | 'recurso'
@@ -2061,13 +2074,18 @@
     }
 
     function switchProjectSubtab(subtab) {
-      state.projectSubtab = subtab;
-      document.getElementById('subtabPaginas').classList.toggle('active', subtab === 'paginas');
-      document.getElementById('subtabImprimibles').classList.toggle('active', subtab === 'imprimibles');
-      document.getElementById('subtabOtros').classList.toggle('active', subtab === 'otros');
-      document.getElementById('projPaginasWrap').style.display = subtab === 'paginas' ? 'block' : 'none';
-      document.getElementById('projImprimiblesWrap').style.display = subtab === 'imprimibles' ? 'block' : 'none';
-      document.getElementById('projOtrosWrap').style.display = subtab === 'otros' ? 'block' : 'none';
+      const normalized = (subtab === 'imprimibles' || subtab === 'otros' || subtab === 'recursos') ? 'recursos' : 'paginas';
+      state.projectSubtab = normalized;
+      document.getElementById('subtabPaginas').classList.toggle('active', normalized === 'paginas');
+      document.getElementById('subtabRecursos').classList.toggle('active', normalized === 'recursos');
+      document.getElementById('projPaginasWrap').style.display = normalized === 'paginas' ? 'block' : 'none';
+      document.getElementById('projRecursosWrap').style.display = normalized === 'recursos' ? 'block' : 'none';
+      if (subtab === 'otros') {
+        const otrosEl = document.getElementById('projOtrosSection');
+        if (otrosEl && otrosEl.style.display !== 'none') {
+          otrosEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
     }
 
     /* ================= HOME RENDERING ================= */
@@ -2156,7 +2174,9 @@
       }).join('');
 
       const imps = proj.imprimibles || [];
-      document.getElementById('subtabImprimibles').style.display = imps.length > 0 ? 'inline-block' : 'none';
+      const otros = proj.otrosRecursos || [];
+      document.getElementById('subtabRecursos').style.display = (imps.length > 0 || otros.length > 0) ? 'inline-block' : 'none';
+      document.getElementById('projImprimiblesSection').style.display = imps.length > 0 ? 'block' : 'none';
       document.getElementById('imprGrid').innerHTML = imps.map((imp, idx) => `
         <div class="impr-card" onclick="openImprimible('${proj.id}', ${idx})">
           <img class="impr-thumb" src="${imp.pages[0]}" alt="${imp.title}" loading="lazy">
@@ -2168,8 +2188,7 @@
         </div>
       `).join('');
 
-      const otros = proj.otrosRecursos || [];
-      document.getElementById('subtabOtros').style.display = otros.length > 0 ? 'inline-block' : 'none';
+      document.getElementById('projOtrosSection').style.display = otros.length > 0 ? 'block' : 'none';
       document.getElementById('otrosGrid').innerHTML = otros.map((rec, idx) => `
         <div class="impr-card" onclick="openOtroRecurso('${proj.id}', ${idx})">
           <img class="impr-thumb wide" src="${rec.pages[0]}" alt="${rec.title}" loading="lazy">
