@@ -456,8 +456,73 @@
       padding: 4px 10px;
       border-radius: 999px;
     }
-    .sel-book { font-size: 1.05rem; font-weight: 800; color: #ffffff; }
-    .sel-tema { font-size: 0.88rem; color: #cbd5e1; line-height: 1.38; }
+    .sel-book { font-size: 1.02rem; font-weight: 800; color: #ffffff; margin-bottom: 4px; }
+    .sel-tema { font-size: 0.86rem; color: #cbd5e1; line-height: 1.38; }
+    .sel-body-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+    }
+    .sel-preview-wrap {
+      position: relative;
+      width: 86px;
+      height: 114px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    .sel-preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      transition: transform 0.2s ease;
+    }
+    .sel-card:hover .sel-preview-img {
+      transform: scale(1.04);
+    }
+    .sel-preview-tag {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      background: rgba(15, 23, 42, 0.86);
+      color: #f8fafc;
+      font-size: 0.66rem;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 5px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      line-height: 1.1;
+    }
+    .sel-text-col {
+      flex: 1;
+      min-width: 0;
+    }
+    .qd-item-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      width: 100%;
+    }
+    .qd-thumb {
+      width: 44px;
+      height: 58px;
+      border-radius: 6px;
+      object-fit: cover;
+      object-position: top center;
+      background: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      flex-shrink: 0;
+    }
+    .qd-text-col {
+      flex: 1;
+      min-width: 0;
+    }
     .sel-footer {
       display: flex;
       align-items: center;
@@ -2188,14 +2253,28 @@
         const accent = book ? book.accent : '#f59e0b';
         const pageLabel = s.startPage === s.endPage ? `Pág. ${s.startPage}` : `Págs. ${s.startPage}–${s.endPage}`;
         const origIdx = sels.indexOf(s);
+        const previewPdf = book ? clamp(s.startPage + book.offset, 1, book.totalPdfPages) : 1;
+        const previewUrl = book ? bookPageUrl(book, previewPdf) : '';
+        const fallbackCover = book ? book.cover : '';
+        const previewHtml = previewUrl ? `
+          <div class="sel-preview-wrap" title="Vista previa · Página ${s.startPage}">
+            <img class="sel-preview-img" src="${previewUrl}" alt="Vista previa ${s.bookTitle} pág. ${s.startPage}" loading="lazy" onerror="if(this.dataset.fb!=='1'&&'${fallbackCover}'){this.dataset.fb='1';this.src='${fallbackCover}';}else{this.parentElement.style.display='none';}">
+            <span class="sel-preview-tag">Pág. ${s.startPage}</span>
+          </div>
+        ` : '';
         return `
           <div class="sel-card" style="border-left-color:${accent}" onclick="openSelection('${proj.id}', ${origIdx})">
             <div class="sel-top">
               <span class="sel-sesion">${s.sesion}</span>
               <span class="sel-pages-badge">${pageLabel}</span>
             </div>
-            <div class="sel-book">📖 ${s.bookTitle}</div>
-            <div class="sel-tema">${s.tema}</div>
+            <div class="sel-body-row">
+              ${previewHtml}
+              <div class="sel-text-col">
+                <div class="sel-book">📖 ${s.bookTitle}</div>
+                <div class="sel-tema">${s.tema}</div>
+              </div>
+            </div>
             <div class="sel-footer">
               <span>${s.bloque}</span>
               <span style="color:#7dd3fc; font-weight:700;">Proyectar ➔</span>
@@ -2260,11 +2339,23 @@
       const otros = proj.otrosRecursos || [];
       let html = sels.map((s, idx) => {
         const range = s.startPage === s.endPage ? `Pág. ${s.startPage}` : `Págs. ${s.startPage}–${s.endPage}`;
+        const book = state.booksMap[s.bookId];
+        const previewPdf = book ? clamp(s.startPage + book.offset, 1, book.totalPdfPages) : 1;
+        const previewUrl = book ? bookPageUrl(book, previewPdf) : '';
+        const fallbackCover = book ? book.cover : '';
+        const thumbHtml = previewUrl
+          ? `<img class="qd-thumb" src="${previewUrl}" alt="Pág. ${s.startPage}" loading="lazy" onerror="if(this.dataset.fb!=='1'&&'${fallbackCover}'){this.dataset.fb='1';this.src='${fallbackCover}';}else{this.style.display='none';}">`
+          : '';
         return `
           <button type="button" class="qd-item" onclick="openSelection('${proj.id}', ${idx}); toggleQuickDrawer(false);">
-            <div class="q-s">${s.sesion} · ${range}</div>
-            <div class="q-b">📖 ${s.bookTitle}</div>
-            <div class="q-t">${s.tema}</div>
+            <div class="qd-item-row">
+              ${thumbHtml}
+              <div class="qd-text-col">
+                <div class="q-s">${s.sesion} · ${range}</div>
+                <div class="q-b">📖 ${s.bookTitle}</div>
+                <div class="q-t">${s.tema}</div>
+              </div>
+            </div>
           </button>
         `;
       }).join('');
